@@ -1,9 +1,9 @@
 # One [[project]] per sheet. Sheets are grouped by discipline and numbered in
-# the order they appear here: A-01, A-02… / T-01… / D-01…
+# the order they appear here: A-01, A-02… / D-01… / S-01…
 #
 #   slug        URL name: work/<slug>/ (a-z, 0-9 and - only)
 #   title       Project name
-#   discipline  "architecture", "tools" or "art"
+#   discipline  "architecture", "design" or "software"
 #   year        In quotes, e.g. "2026" or "2024–2026"
 #   kind        One short line: type, place, medium…
 #   summary     One or two sentences, shown under the title
@@ -12,18 +12,21 @@
 #   links       Buttons to live sites, source, publications (optional)
 #   images      Files you put in static/, e.g. static/images/casa/1.jpg →
 #               src = "images/casa/1.jpg". The first one is the preview.
+#               `half = true` puts two side by side.
 #               Without images, a drawing is generated for the project.
-#   plan        A floor plan drawn from content/plans/<plan>.toml (optional)
+#   plan        A floor plan from content/plans/<plan>.toml, shown as a drawing
+#               and as a 3D model (optional)
+#   model       A 3D model from the kit of parts in content/models/<model>/;
+#               the first image is then its poster (optional)
 #   draft       true = shown only in the local preview, never on the live site
 #
-# Languages: the site is in Spanish (es, the main language), English (en) and
-# Korean (ko). Any text can be one string for all three, like a name:
+# Languages: the site is in Spanish (es, the main language) and English (en).
+# Any text can be one string for both, like a name:
 #   title = "Urbanitas"
 # or one entry per language, written as dotted keys:
 #   summary.es = "…"
 #   summary.en = "…"
-#   summary.ko = "…"
-# or inline: { label = { es = "Fuente", en = "Source", ko = "소스" }, … }
+# or inline: { label = { es = "Fuente", en = "Source" }, … }
 # A missing language falls back to Spanish; `cargo run` warns about it.
 
 # ─── Architecture ─────────────────────────────────────────────────────────────
@@ -32,18 +35,43 @@
 # README there). Room names are translated with content/plans/words.toml.
 
 [[project]]
+slug = "earth-house"
+title.es = "Casa de tierra"
+title.en = "Earth House"
+discipline = "architecture"
+year = "2026"
+kind.es = "Kit modular · Tierra apisonada y madera"
+kind.en = "Modular kit · Rammed earth and timber"
+summary.es = "Una casa armada por completo con un kit de piezas: muros de tierra apisonada, vigas de alerce, cancelería y techos de tejamanil sobre una retícula de 1.2 m."
+summary.en = "A house put together entirely from a kit of parts: rammed earth walls, larch beams, glazing and shingle roofs on a 1.2 m grid."
+body.es = """
+Todas las piezas comparten las mismas medidas: 1.2 m en planta, 3 m de piso a piso, muros de 0.4 m y techos que suben 0.9 m por módulo. Así cualquier muro, ventana o faldón encuentra a su vecino sin ajustes.
+
+El kit tiene 84 piezas. Separa la maqueta para ver cómo se juntan.
+"""
+body.en = """
+Every piece shares the same measures: 1.2 m in plan, 3 m floor to floor, walls 0.4 m thick and roofs that rise 0.9 m per module. Any wall, window or slope meets its neighbour without adjustment.
+
+The kit has 84 pieces. Pull the model apart to see how they meet.
+"""
+facts = [
+  { label = { es = "Estudio", en = "Studio" }, value = "Studio K'ak'" },
+  { label = { es = "Retícula", en = "Grid" }, value = "1.2 m" },
+  { label = { es = "Piezas", en = "Pieces" }, value = "84" },
+]
+images = [{ src = "images/earth-house/1.webp" }]
+model = "earth-house"
+
+[[project]]
 slug = "corner-boutique"
 title.es = "Boutique en esquina"
 title.en = "Corner Boutique"
-title.ko = "코너 부티크"
 discipline = "architecture"
 year = "2026"
 kind.es = "Comercio · Planta baja"
 kind.en = "Retail · Ground floor"
-kind.ko = "상업 · 1층"
 summary.es = "Una tienda de moda en una esquina: un solo piso de ventas detrás de dos fachadas de vidrio, con todo lo que lo sirve llevado al fondo."
 summary.en = "A fashion boutique on a street corner: one open sales floor behind two glazed fronts, with everything that serves it pushed to the back."
-summary.ko = "길모퉁이의 패션 부티크. 유리로 된 두 면의 파사드 뒤에 하나의 열린 매장을 두고, 매장을 지원하는 공간은 모두 뒤쪽으로 밀어 넣었어요."
 body.es = """
 El piso de ventas ocupa toda la esquina, así que los dos frentes a la calle son escaparate. Las mesas de exhibición se ordenan en retícula bajo la luz, la estantería corre por el muro ciego, y los percheros y probadores se juntan cerca de la caja para que el personal vea toda la tienda desde un solo punto.
 
@@ -54,26 +82,19 @@ The sales floor takes the whole corner, so both street fronts are shop window. D
 
 Stock, office and staff WC form a single back-of-house strip with its own window to the rear, out of sight from the shop but one step from it.
 """
-body.ko = """
-매장이 모퉁이 전체를 차지하므로 길에 면한 두 면이 모두 쇼윈도가 돼요. 진열대는 빛이 드는 자리에 격자로 놓이고, 선반은 창 없는 벽을 따라 이어지며, 행거와 탈의실은 계산대 가까이에 모여 직원이 한 자리에서 매장 전체를 볼 수 있어요.
-
-창고, 사무실, 직원 화장실은 뒤쪽에 창을 둔 하나의 후방 공간으로 묶었어요. 매장에서는 보이지 않지만, 한 걸음이면 닿는 거리예요.
-"""
+facts = [{ label = { es = "Estudio", en = "Studio" }, value = "Studio K'ak'" }]
 plan = "boutique"
 
 [[project]]
 slug = "family-house"
 title.es = "Casa familiar"
 title.en = "Family House"
-title.ko = "가족 주택"
 discipline = "architecture"
 year = "2026"
 kind.es = "Casa de dos plantas · Vivienda"
 kind.en = "Two-storey house · Residential"
-kind.ko = "2층 주택 · 주거"
 summary.es = "Una casa familiar de dos plantas sobre una huella de 10 × 8.4 m: estar abierto abajo, cuatro espacios para dormir y asearse arriba, y una escalera recta entre ambos."
 summary.en = "A two-storey family house on a 10 × 8.4 m footprint: open living below, four rooms to sleep and wash above, one straight stair between them."
-summary.ko = "10 × 8.4 m 대지 위의 2층 가족 주택. 아래층에는 열린 생활 공간, 위층에는 잠자고 씻는 네 개의 방, 그 사이를 곧은 계단 하나가 이어 줘요."
 body.es = """
 El vestíbulo corre de la puerta de entrada al lado del jardín, con la escalera junto a su muro, así que a cada espacio se llega sin cruzar otro. Estudio, medio baño y cocina se abren a él; sala y comedor se encuentran en una sola habitación larga al fondo, abiertos entre sí y al jardín.
 
@@ -84,26 +105,19 @@ The hall runs from the front door to the garden side of the house, with the stai
 
 Upstairs, the landing wraps around the stair void. Two equal bedrooms take the west side, the bathroom and the main bedroom the east, and the ensuite sits over the hall, between them.
 """
-body.ko = """
-현관 홀은 현관문에서 정원 쪽까지 이어지고 계단은 홀의 벽을 따라 놓여 있어, 어느 방이든 다른 방을 거치지 않고 들어갈 수 있어요. 서재, 화장실, 주방이 홀에서 열리고, 거실과 식당은 뒤쪽의 긴 한 공간에서 만나 서로에게, 그리고 정원으로 열려 있어요.
-
-위층에서는 홀이 계단 오픈 공간을 감싸요. 같은 크기의 침실 두 개가 서쪽을, 욕실과 안방이 동쪽을 차지하고, 전용 욕실은 그 사이 현관 홀 위에 놓여요.
-"""
+facts = [{ label = { es = "Estudio", en = "Studio" }, value = "Studio K'ak'" }]
 plan = "family-house"
 
 [[project]]
 slug = "courtyard-house"
 title.es = "Casa patio"
 title.en = "Courtyard House"
-title.ko = "중정 주택"
 discipline = "architecture"
 year = "2026"
 kind.es = "Casa de una planta · Vivienda"
 kind.en = "Single-storey house · Residential"
-kind.ko = "단층 주택 · 주거"
 summary.es = "Tres alas alrededor de un patio empedrado: los espacios de día hacia la calle, los dormitorios al oeste, la suite principal al este y el patio abierto al jardín."
 summary.en = "Three wings around a paved court: the day rooms along the street, bedrooms to the west, the main suite to the east, and the court open to the garden."
-summary.ko = "포장된 중정을 둘러싼 세 개의 날개. 낮 공간은 길을 따라, 침실은 서쪽에, 안방은 동쪽에 두고, 중정은 정원으로 열려 있어요."
 body.es = """
 Todos los espacios miran al patio. La cocina y la sala comparten un ala larga con un muro de vidrio corredizo hacia él; a los dormitorios de cada lado se llega por galerías acristaladas que convierten el camino a la cama en un paseo alrededor del jardín.
 
@@ -114,26 +128,19 @@ Every room looks into the court. The kitchen and living room share one long wing
 
 A low wall with a gate closes the court to the south, so it can be an outdoor room in summer and a sheltered garden the rest of the year.
 """
-body.ko = """
-모든 방이 중정을 바라봐요. 주방과 거실은 중정 쪽으로 미닫이 유리벽을 둔 하나의 긴 날개를 함께 쓰고, 양쪽의 침실로는 유리 갤러리를 지나 들어가므로 잠자리로 가는 길이 정원을 한 바퀴 도는 산책이 돼요.
-
-문이 달린 낮은 담이 중정의 남쪽을 닫아, 여름에는 바깥 방이 되고 나머지 계절에는 바람을 막아 주는 정원이 돼요.
-"""
+facts = [{ label = { es = "Estudio", en = "Studio" }, value = "Studio K'ak'" }]
 plan = "courtyard-house"
 
 [[project]]
 slug = "apartment-floor"
 title.es = "Planta de departamentos"
 title.en = "Apartment Floor"
-title.ko = "공동주택 기준층"
 discipline = "architecture"
 year = "2026"
 kind.es = "Edificio de departamentos · Planta tipo"
 kind.en = "Apartment building · Typical floor"
-kind.ko = "공동주택 · 기준층"
 summary.es = "Una planta tipo de un edificio de vivienda: cuatro departamentos, dos de dos dormitorios y dos de tres, alrededor de una escalera, un elevador y un pasillo corto."
 summary.en = "A typical floor of a residential block: four flats, two of two bedrooms and two of three, around one stair, one lift and a short corridor."
-summary.ko = "주거동의 기준층. 침실 두 개짜리 두 세대와 세 개짜리 두 세대, 모두 네 세대가 계단 하나, 엘리베이터 하나, 짧은 복도를 둘러싸고 있어요."
 body.es = """
 El núcleo está en medio del lado norte, así que el pasillo es corto y cada departamento tiene su puerta a unos pasos del elevador. Los departamentos de dos dormitorios miran al norte y al oeste o al este; los de tres ocupan todo el frente sur y las dos esquinas.
 
@@ -144,26 +151,19 @@ The core sits in the middle of the north side, so the corridor stays short and e
 
 Each flat is planned the same way: a small hall that keeps the bedrooms private, a living room with an open kitchen on the facade, and bathrooms on the inside. The east half of the floor is the west half mirrored.
 """
-body.ko = """
-코어가 북쪽 면의 가운데에 있어 복도가 짧고, 모든 세대의 현관이 엘리베이터에서 몇 걸음 거리에 있어요. 침실 두 개 세대는 북쪽과 서쪽 또는 동쪽을 바라보고, 더 큰 침실 세 개 세대는 남쪽 면 전체와 양쪽 모서리를 차지해요.
-
-모든 세대는 같은 방식으로 계획되었어요. 침실의 사생활을 지켜 주는 작은 현관 홀, 파사드 쪽에 열린 주방을 둔 거실, 그리고 안쪽의 욕실. 층의 동쪽 절반은 서쪽 절반을 거울에 비춘 모습이에요.
-"""
+facts = [{ label = { es = "Estudio", en = "Studio" }, value = "Studio K'ak'" }]
 plan = "apartments"
 
 [[project]]
 slug = "shopping-arcade"
 title.es = "Pasaje comercial"
 title.en = "Shopping Arcade"
-title.ko = "쇼핑 아케이드"
 discipline = "architecture"
 year = "2026"
 kind.es = "Comercio · Calle cubierta"
 kind.en = "Retail · Covered street"
-kind.ko = "상업 · 지붕 덮인 거리"
 summary.es = "Una calle cubierta que atraviesa una manzana: seis locales en una retícula de 7.2 m, frentes de vidrio al pasaje, puertas de servicio al fondo, y un café y baños públicos al final."
 summary.en = "A covered street through a block: six shop units on a 7.2 m grid, glazed fronts onto the arcade, service doors to the back, and a café and public WCs at the end."
-summary.ko = "블록을 관통하는 지붕 덮인 거리. 7.2 m 격자 위의 점포 여섯 개, 아케이드를 향한 유리 전면, 뒤쪽의 서비스 출입구, 그리고 끝에는 카페와 공용 화장실이 있어요."
 body.es = """
 El pasaje es una calle con techo: abierta en ambos extremos, empedrada, con árboles y bancas entre las columnas. Cada local ocupa la misma crujía de 7.2 m, así que un inquilino puede tomar una, o unir dos o tres.
 
@@ -174,26 +174,19 @@ The arcade is a street with a roof: open at both ends, paved, planted, with benc
 
 Every shop has two faces. The front is glass onto the arcade; the back is a store with its own service door to the delivery yard, so goods never cross the public street. The last bay holds what everyone shares: the WCs to the north and a café to the south, its tables spilling towards the light at the east entrance.
 """
-body.ko = """
-아케이드는 지붕이 있는 거리예요. 양 끝이 열려 있고, 바닥은 포장되어 있으며, 기둥 사이에는 나무와 벤치가 있어요. 모든 점포는 같은 7.2 m 칸이므로 임차인은 한 칸을 쓰거나, 두세 칸을 터서 쓸 수 있어요.
-
-모든 점포에는 두 개의 얼굴이 있어요. 앞면은 아케이드를 향한 유리이고, 뒷면은 하역장으로 통하는 서비스 문이 따로 있는 창고여서 물건이 공공의 거리를 가로지르지 않아요. 마지막 칸에는 모두가 함께 쓰는 공간이 있어요. 북쪽에는 화장실, 남쪽에는 카페가 있고, 카페의 테이블은 동쪽 입구의 빛을 향해 놓여 있어요.
-"""
+facts = [{ label = { es = "Estudio", en = "Studio" }, value = "Studio K'ak'" }]
 plan = "arcade"
 
 [[project]]
 slug = "hotel-floor"
 title.es = "Planta de hotel"
 title.en = "Hotel Guest Floor"
-title.ko = "호텔 객실층"
 discipline = "architecture"
 year = "2026"
 kind.es = "Hotel · Planta tipo"
 kind.en = "Hotel · Typical floor"
-kind.ko = "호텔 · 기준층"
 summary.es = "Veinte habitaciones idénticas a ambos lados de un pasillo, con tres elevadores, dos escaleras y una ropería reunidos en un núcleo central."
 summary.en = "Twenty identical guest rooms on a double-loaded corridor, with three lifts, two stairs and a linen room gathered in a central core."
-summary.ko = "중복도 양쪽에 놓인 똑같은 객실 스무 개. 엘리베이터 세 대, 계단 두 개, 린넨실이 가운데 코어에 모여 있어요."
 body.es = """
 La habitación es todo el edificio en miniatura, así que se dibuja una vez y se repite: 3.8 m de ancho, baño y clóset junto a la puerta, cama y escritorio junto a la ventana. Diez habitaciones miran al norte y diez al sur.
 
@@ -204,110 +197,110 @@ The guest room is the whole building in miniature, so it is drawn once and repea
 
 The lifts open onto a lobby that widens the corridor at its middle, so guests arrive at a room rather than in a passage. Across from it, behind closed doors, sit the two escape stairs and the linen room that housekeeping works from.
 """
-body.ko = """
-객실은 건물 전체의 축소판이므로 한 번 그려서 반복해요. 폭 3.8 m, 문 옆에는 욕실과 옷장, 창 옆에는 침대와 책상. 열 개의 객실은 북쪽을, 열 개는 남쪽을 바라봐요.
-
-엘리베이터는 복도 가운데를 넓힌 홀로 열려, 손님은 통로가 아닌 하나의 공간에 도착해요. 그 맞은편 닫힌 문 뒤에는 피난 계단 두 개와 객실 관리 직원이 일하는 린넨실이 있어요.
-"""
+facts = [{ label = { es = "Estudio", en = "Studio" }, value = "Studio K'ak'" }]
 plan = "hotel"
 
-# Placeholders: replace them with your projects and remove `draft = true`.
+# ─── Design ───────────────────────────────────────────────────────────────────
 
 [[project]]
-slug = "architecture-project-one"
-title.es = "Proyecto de arquitectura uno"
-title.en = "Architecture project one"
-title.ko = "건축 프로젝트 1"
-discipline = "architecture"
+slug = "studio-kak"
+title.es = "Identidad de Studio K'ak'"
+title.en = "Studio K'ak' identity"
+discipline = "design"
 year = "2026"
-kind.es = "Vivienda · Lugar"
-kind.en = "Housing · Location"
-kind.ko = "주거 · 장소"
-summary.es = "Provisional. Una o dos frases sobre la idea del proyecto."
-summary.en = "Placeholder. One or two sentences about the idea behind the project."
-summary.ko = "임시 내용. 프로젝트의 아이디어를 한두 문장으로 적어 주세요."
+kind.es = "Identidad · Sistema de marca"
+kind.en = "Identity · Brand system"
+summary.es = "K'ak' es fuego en maya yucateco. La identidad de mi estudio de arquitectura parte del fogón: humo, refugio y suelo en un solo trazo."
+summary.en = "K'ak' is fire in Yucatec Maya. The identity of my architecture studio starts from the hearth: smoke, shelter and ground in a single stroke."
 body.es = """
-Provisional. Describe el sitio, el programa y las decisiones principales del diseño.
+Una línea continua sube como humo, se curva y se cierra en un recinto. Dentro queda La Flama, y debajo El Arco, el suelo donde se sostiene el fuego.
 
-Un segundo párrafo puede tratar los materiales, la estructura o cómo se usa el edificio.
+La paleta toma sus nombres del fuego y de los materiales de la región, y llega hasta los planos: muros, muebles y ejes se dibujan en la familia de los naranjas. Las plantas de la sección de Arquitectura siguen ese estándar.
 """
 body.en = """
-Placeholder. Describe the site, the brief and the main moves of the design.
+One continuous line rises like smoke, curls and closes into an enclosure. Inside sits La Flama, the flame, and below it El Arco, the ground the fire stands on.
 
-A second paragraph can cover materials, structure, or how people use the building.
-"""
-body.ko = """
-임시 내용. 대지, 프로그램, 그리고 설계의 주요 결정을 설명해 주세요.
-
-두 번째 문단에는 재료, 구조, 또는 사람들이 건물을 사용하는 방식을 적을 수 있어요.
+The palette takes its names from fire and from the materials of the region, and it carries into the drawings: walls, furniture and grid lines are all plotted in the orange family. The plans in the Architecture section follow that standard.
 """
 facts = [
-  { label = { es = "Estado", en = "Status", ko = "상태" }, value = { es = "Concurso / Construido / No construido", en = "Competition / Built / Unbuilt", ko = "공모전 / 준공 / 미준공" } },
-  { label = { es = "Superficie", en = "Area", ko = "면적" }, value = "000 m²" },
+  { label = { es = "Tipografía", en = "Typefaces" }, value = "Archivo, IBM Plex Mono" },
 ]
-draft = true
+images = [
+  { src = "images/studio-kak/1.svg", caption = { es = "Logotipo", en = "Logo" } },
+  { src = "images/studio-kak/2.svg", caption = { es = "El símbolo sobre Sak, Carbón y K'ak'", en = "The symbol on Sak, Carbón and K'ak'" }, half = true },
+  { src = "images/studio-kak/3.svg", caption = { es = "Paleta", en = "Palette" }, half = true },
+]
 
 [[project]]
-slug = "architecture-project-two"
-title.es = "Proyecto de arquitectura dos"
-title.en = "Architecture project two"
-title.ko = "건축 프로젝트 2"
-discipline = "architecture"
-year = "2025"
-kind.es = "Espacio público · Lugar"
-kind.en = "Public space · Location"
-kind.ko = "공공 공간 · 장소"
-summary.es = "Provisional. Una o dos frases sobre la idea del proyecto."
-summary.en = "Placeholder. One or two sentences about the idea behind the project."
-summary.ko = "임시 내용. 프로젝트의 아이디어를 한두 문장으로 적어 주세요."
-draft = true
-
-# ─── Tools & Software ─────────────────────────────────────────────────────────
-
-[[project]]
-slug = "urbanitas"
-title = "Urbanitas"
-discipline = "tools"
+slug = "code-garden"
+title.es = "Jardín de código"
+title.en = "Code Garden"
+discipline = "design"
 year = "2026"
-kind.es = "Arquitectura procedural · Rust"
-kind.en = "Procedural architecture · Rust"
-kind.ko = "절차적 건축 · Rust"
-summary.es = "Un generador y constructor de paisajes, pueblos y casas, donde la arquitectura se vuelve un conjunto de reglas."
-summary.en = "A generator and builder for landscapes, towns and houses, where architecture becomes a set of rules."
-summary.ko = "풍경과 마을과 집을 생성하고 짓는 도구. 건축이 하나의 규칙 체계가 돼요."
+kind.es = "Serie de videos · Rust"
+kind.en = "Video series · Rust"
+summary.es = "Flores, un estanque y un arrecife que crecen en pantalla junto al código que los dibuja."
+summary.en = "Flowers, a pond and a reef that grow on screen beside the code that draws them."
 body.es = """
-Urbanitas trabaja en tres escalas. Genera terreno: colinas, montañas, valles, mares con playas o acantilados, lagos y ríos. Haz clic donde va la plaza y un pueblo crece hacia afuera siguiendo las curvas de nivel, con sus casas mirando a las calles, cada una en su propia terraza.
+Cada video es un programa en Rust que calcula la imagen y la música cuadro por cuadro. El código que se ve en pantalla es el que hizo el video.
 
-Cada casa se genera a partir de unos pocos parámetros (pisos, tamaño, tipo, habitaciones, forma de la planta y estilo) hasta sus arcos, ventanas, balcones, techo y jardín. Todo está hecho de piezas modulares, así que cualquier casa puede editarse pieza por pieza, guardarse como diseño y reutilizarse en los pueblos.
+Las primeras piezas están hechas con pixeles; el estanque y el arrecife, solo con letras, números y signos que brillan al moverse, como algas bioluminiscentes.
 """
 body.en = """
-Urbanitas works at three scales. It generates terrain: hills, mountains, valleys, seas with beaches or cliffs, lakes and rivers. Click where the piazza goes and a town grows outwards along the contours, its houses facing the streets, each on its own terraced pad.
+Each video is a Rust program that computes the picture and the music frame by frame. The code on screen is the code that made it.
 
-Every house is generated from a few parameters (floors, size, type, rooms, plan shape and style) down to its archways, windows, balconies, roof and garden. Everything is made of modular parts, so any house can be edited piece by piece, saved as a design, and reused by the towns.
-"""
-body.ko = """
-Urbanitas는 세 가지 규모에서 작동해요. 언덕, 산, 계곡, 해변이나 절벽이 있는 바다, 호수와 강 같은 지형을 생성해요. 광장이 놓일 자리를 클릭하면 마을이 등고선을 따라 바깥으로 자라나고, 집들은 저마다의 계단식 터 위에서 길을 바라봐요.
-
-모든 집은 층수, 크기, 유형, 방, 평면 형태, 양식 같은 몇 가지 매개변수로부터 아치, 창, 발코니, 지붕, 정원까지 생성돼요. 모든 것이 모듈 부품으로 이루어져 있어 어떤 집이든 부품 단위로 편집하고, 디자인으로 저장하고, 마을에서 다시 쓸 수 있어요.
+The first pieces are built from pixels; the pond and the reef only from letters, numbers and signs that glow as they move, like bioluminescent algae.
 """
 facts = [
-  { label = { es = "Hecho con", en = "Built with", ko = "사용 기술" }, value = "Rust" },
+  { label = { es = "Hecho con", en = "Built with" }, value = "Rust" },
+]
+images = [
+  { src = "images/code-garden/1.webp", caption = { es = "Nenúfar", en = "Water lily" }, half = true },
+  { src = "images/code-garden/2.webp", caption = { es = "Aguileña", en = "Columbine" }, half = true },
+  { src = "images/code-garden/3.webp", caption = { es = "Girasol", en = "Sunflower" }, half = true },
+  { src = "images/code-garden/4.webp", caption = { es = "Arrecife de coral", en = "Coral reef" }, half = true },
+]
+
+# ─── Software ─────────────────────────────────────────────────────────────────
+
+[[project]]
+slug = "matimati"
+title = "Mati Mati"
+discipline = "software"
+year = "2026"
+kind.es = "Revista y herramientas · Rust"
+kind.en = "Magazine & tools · Rust"
+summary.es = "Un proyecto sobre lenguas y culturas indígenas: una revista y una familia de herramientas en español, inglés y chino."
+summary.en = "A project about Indigenous languages and cultures: a magazine and a family of tools in Spanish, English and Chinese."
+body.es = """
+Mati Mati reúne en un solo repositorio la revista, un conjugador de verbos, diccionarios de lenguas indígenas, un juego de mesa maya, un explorador 3D de chinampas y tipografías para la escritura epi-olmeca.
+
+Un pequeño programa en Rust convierte los artículos en HTML estático. Todos los proyectos comparten el mismo tema, y cada día el sitio cambia de paleta entre las ocho series de color de la marca.
+"""
+body.en = """
+Mati Mati gathers in one repository the magazine, a verb conjugator, dictionaries of Indigenous languages, a Maya board game, a 3D explorer of chinampas and typefaces for the Epi-Olmec script.
+
+A small Rust program turns the articles into static HTML. Every project shares the same theme, and each day the site takes another palette from the brand's eight colour series.
+"""
+facts = [
+  { label = { es = "Hecho con", en = "Built with" }, value = "Rust" },
+  { label = { es = "Idiomas", en = "Languages" }, value = { es = "Español, inglés, chino", en = "Spanish, English, Chinese" } },
 ]
 links = [
-  { label = { es = "Código fuente", en = "Source", ko = "소스 코드" }, url = "https://github.com/NojSuon/urbanitas" },
+  { label = { es = "Visitar el sitio", en = "Visit site" }, url = "https://nojsun.github.io/matimati/" },
+  { label = { es = "Código fuente", en = "Source" }, url = "https://github.com/nojsun/matimati" },
 ]
+images = [{ src = "images/matimati/1.webp" }]
 
 [[project]]
 slug = "coniugatio"
 title = "coniugatio"
-discipline = "tools"
+discipline = "software"
 year = "2026"
 kind.es = "Herramienta de lengua · Rust, WebAssembly"
 kind.en = "Language tool · Rust, WebAssembly"
-kind.ko = "언어 도구 · Rust, WebAssembly"
 summary.es = "Un sitio para conocer lenguas indígenas y conjugar sus verbos, con todo el motor funcionando en el navegador."
 summary.en = "A site to learn about indigenous languages and conjugate their verbs, with the whole engine running in the browser."
-summary.ko = "토착 언어를 배우고 그 동사를 활용해 볼 수 있는 사이트. 엔진 전체가 브라우저에서 돌아가요."
 body.es = """
 El motor de conjugación está escrito en Rust y maneja clíticos, cambios de raíz y plurales. Compilado a WebAssembly, funciona por completo en el navegador, así que el sitio es estático y no necesita servidor.
 
@@ -318,30 +311,24 @@ The conjugation engine is written in Rust and handles clitics, root changes and 
 
 Part of Mati Mati, a project about Mesoamerican languages and cultures.
 """
-body.ko = """
-활용 엔진은 Rust로 작성되었고 접어, 어근 변화, 복수형을 다뤄요. WebAssembly로 컴파일되어 브라우저 안에서 완전히 돌아가므로, 사이트는 정적이고 서버가 필요 없어요.
-
-메소아메리카의 언어와 문화를 다루는 프로젝트 Mati Mati의 일부예요.
-"""
 facts = [
-  { label = { es = "Hecho con", en = "Built with", ko = "사용 기술" }, value = "Rust, WebAssembly" },
+  { label = { es = "Hecho con", en = "Built with" }, value = "Rust, WebAssembly" },
 ]
 links = [
-  { label = { es = "Visitar el sitio", en = "Visit site", ko = "사이트 방문" }, url = "https://nojsuon.github.io/coniugatio/" },
-  { label = { es = "Código fuente", en = "Source", ko = "소스 코드" }, url = "https://github.com/NojSuon/coniugatio" },
+  { label = { es = "Visitar el sitio", en = "Visit site" }, url = "https://nojsun.github.io/matimati/conjugator/" },
+  { label = { es = "Código fuente", en = "Source" }, url = "https://github.com/nojsun/matimati/tree/main/coniugatio" },
 ]
+images = [{ src = "images/coniugatio/1.webp" }]
 
 [[project]]
 slug = "chinamitl"
 title = "Chinamitl"
-discipline = "tools"
+discipline = "software"
 year = "2026"
 kind.es = "Explorador 3D interactivo · three.js"
 kind.en = "Interactive 3D explorer · three.js"
-kind.ko = "인터랙티브 3D 탐색기 · three.js"
 summary.es = "Un explorador low-poly de una chinampa, capa por capa, y de cómo miles de ellas formaron las manzanas de México-Tenochtitlan."
 summary.en = "A low-poly explorer of a chinampa, layer by layer, and of how thousands of them formed the blocks of Mexiko-Tenochtitlan."
-summary.ko = "치남파를 층층이 살펴보는 로우폴리 탐색기. 수천 개의 치남파가 어떻게 멕시코-테노치티틀란의 블록을 이루었는지 보여 줘요."
 body.es = """
 La chinampa puede abrirse en sus nueve capas (estacas, troncos, tule, lodo, tierra) y leerse en vista axonométrica, una capa a la vez. A su alrededor, la vida del lago: tules, peces, ajolotes, garzas y los volcanes en el horizonte.
 
@@ -352,109 +339,179 @@ The chinampa can be opened into its nine layers (stakes, logs, tule, mud, soil) 
 
 Available in Spanish, English and Chinese.
 """
-body.ko = """
-치남파를 말뚝, 통나무, 툴레, 진흙, 흙으로 이루어진 아홉 개의 층으로 열어, 엑소노메트릭 시점에서 한 층씩 읽을 수 있어요. 그 주위에는 호수의 생명이 있어요. 갈대, 물고기, 아홀로틀, 왜가리, 그리고 지평선 위의 화산들.
-
-스페인어, 영어, 중국어로 제공돼요.
-"""
 facts = [
-  { label = { es = "Hecho con", en = "Built with", ko = "사용 기술" }, value = "JavaScript, three.js" },
+  { label = { es = "Hecho con", en = "Built with" }, value = "JavaScript, three.js" },
 ]
 links = [
-  { label = { es = "Visitar el sitio", en = "Visit site", ko = "사이트 방문" }, url = "https://nojsuon.github.io/chinamitl/" },
-  { label = { es = "Código fuente", en = "Source", ko = "소스 코드" }, url = "https://github.com/NojSuon/chinamitl" },
+  { label = { es = "Visitar el sitio", en = "Visit site" }, url = "https://nojsun.github.io/matimati/chinamitl/" },
+  { label = { es = "Código fuente", en = "Source" }, url = "https://github.com/nojsun/matimati/tree/main/chinamitl" },
 ]
+images = [{ src = "images/chinamitl/1.webp" }]
 
 [[project]]
 slug = "buul"
 title = "Buul"
-discipline = "tools"
+discipline = "software"
 year = "2026"
-kind.es = "Juego de mesa · TypeScript, React"
-kind.en = "Board game · TypeScript, React"
-kind.ko = "보드게임 · TypeScript, React"
+kind.es = "Juego de mesa · Rust, WebAssembly"
+kind.en = "Board game · Rust, WebAssembly"
 summary.es = "Un juego de mesa maya para el navegador, con partidas en línea."
 summary.en = "A Mayan board game for the browser, with online play."
-summary.ko = "브라우저에서 즐기는 마야 보드게임. 온라인 대전을 지원해요."
 facts = [
-  { label = { es = "Hecho con", en = "Built with", ko = "사용 기술" }, value = "TypeScript, React, Firebase" },
+  { label = { es = "Hecho con", en = "Built with" }, value = "Rust, WebAssembly, Firebase" },
 ]
 links = [
-  { label = { es = "Jugar", en = "Play", ko = "플레이" }, url = "https://nojsuon.github.io/buul/" },
-  { label = { es = "Código fuente", en = "Source", ko = "소스 코드" }, url = "https://github.com/NojSuon/buul" },
+  { label = { es = "Jugar", en = "Play" }, url = "https://nojsun.github.io/matimati/buul/" },
+  { label = { es = "Código fuente", en = "Source" }, url = "https://github.com/nojsun/matimati/tree/main/buul" },
+]
+images = [{ src = "images/buul/1.webp" }]
+
+[[project]]
+slug = "epi-olmec"
+title = "Epi-Olmec"
+discipline = "software"
+year = "2026"
+kind.es = "Tipografías y teclado · Rust"
+kind.en = "Typefaces & keyboard · Rust"
+summary.es = "Tres tipografías y un teclado en línea para la escritura epi-olmeca (istmeña)."
+summary.en = "Three typefaces and an online keyboard for the Epi-Olmec (Isthmian) script."
+body.es = """
+Escribe con letras latinas y mira los signos aparecer en columnas verticales, como en las estelas. El resultado se descarga como PNG transparente o SVG.
+
+Pal es lineal y geométrica, Juego parece pintada a mano y Estela combina verticales gruesas con horizontales finas. Las tres salen de los mismos trazos.
+"""
+body.en = """
+Type in Latin letters and see the signs appear in vertical columns, as on the stelae. The result downloads as a transparent PNG or an SVG.
+
+Pal is linear and geometric, Juego looks brushed by hand, and Estela sets thick verticals against thin horizontals. All three are drawn from the same tracings.
+"""
+facts = [
+  { label = { es = "Hecho con", en = "Built with" }, value = "Rust" },
+]
+links = [
+  { label = { es = "Visitar el sitio", en = "Visit site" }, url = "https://nojsun.github.io/matimati/epi-olmec/" },
+  { label = { es = "Código fuente", en = "Source" }, url = "https://github.com/nojsun/matimati/tree/main/epi-olmec" },
+]
+images = [{ src = "images/epi-olmec/1.webp" }]
+
+[[project]]
+slug = "lineage-below"
+title = "Lineage Below"
+discipline = "software"
+year = "2026"
+kind.es = "Videojuego · Rust, WebAssembly"
+kind.en = "Video game · Rust, WebAssembly"
+summary.es = "Un roguelite de decisiones sobre una familia, no sobre un héroe: cada muerte pasa una generación y el calabozo recuerda."
+summary.en = "A choice-driven roguelite about a family, not a hero: every death passes one generation, and the dungeon remembers."
+body.es = """
+Cada vida es un personaje al azar del pueblo de Glutbach. Lo que toma, rompe, libera o deja atrás sigue ahí para sus descendientes.
+
+El mundo es 3D low-poly pasado por un filtro de pixel art. No usa texturas ni archivos de audio: la música y los efectos se sintetizan en vivo, y todo cabe en un solo archivo WebAssembly de alrededor de un megabyte.
+"""
+body.en = """
+Each life is one random villager of Glutbach. Whatever they take, break, free or leave behind is still there for their descendants.
+
+The world is low-poly 3D seen through a pixel-art filter. It has no textures and no audio files: music and effects are synthesised live, and everything fits in a single WebAssembly file of about one megabyte.
+"""
+facts = [
+  { label = { es = "Hecho con", en = "Built with" }, value = "Rust, macroquad" },
+]
+links = [
+  { label = { es = "Jugar", en = "Play" }, url = "https://nojsun.github.io/dungeon/" },
+  { label = { es = "Código fuente", en = "Source" }, url = "https://github.com/nojsun/dungeon" },
+]
+images = [
+  { src = "images/lineage-below/1.webp" },
+  { src = "images/lineage-below/2.webp" },
 ]
 
 [[project]]
-slug = "matimati"
-title = "Mati Mati"
-discipline = "tools"
+slug = "gastronomio"
+title = "Gastronomio"
+discipline = "software"
 year = "2026"
-kind.es = "Publicación y generador de sitio · Rust"
-kind.en = "Publication & site generator · Rust"
-kind.ko = "출판물 및 사이트 생성기 · Rust"
-summary.es = "La casa de Mati Mati: revista, herramientas y contacto en tres idiomas, generados como HTML estático por un pequeño programa en Rust."
-summary.en = "The home of Mati Mati: magazine, tools and contact in three languages, generated as static HTML by a small Rust program."
-summary.ko = "Mati Mati의 홈. 잡지, 도구, 연락처를 세 가지 언어로 담았고, 작은 Rust 프로그램이 정적 HTML로 생성해요."
+kind.es = "Videojuego · Rust, three.js"
+kind.en = "Video game · Rust, three.js"
+summary.es = "Un juego de cocina en 3D: mezcla ingredientes en un tablero de 6 × 8, arma platillos y atiende a los clientes antes de que pierdan la paciencia."
+summary.en = "A 3D cooking game: merge ingredients on a 6 × 8 board, build dishes and serve customers before they lose their patience."
+body.es = """
+Dos ingredientes iguales suben de nivel, y las recetas cruzadas mezclan categorías distintas. Cada comida ocupa su propio espacio en el tablero.
+
+Toda la lógica vive en Rust, compilada a WebAssembly; three.js solo dibuja. Los modelos se generan por código, sin texturas ni descargas.
+"""
+body.en = """
+Two equal ingredients move up a level, and cross recipes mix different categories. Every food takes its own footprint on the board.
+
+All the logic lives in Rust, compiled to WebAssembly; three.js only draws. The models are generated in code, with no textures and nothing to download.
+"""
 facts = [
-  { label = { es = "Hecho con", en = "Built with", ko = "사용 기술" }, value = "Rust" },
-  { label = { es = "Idiomas", en = "Languages", ko = "언어" }, value = { es = "Español, inglés, chino", en = "Spanish, English, Chinese", ko = "스페인어, 영어, 중국어" } },
+  { label = { es = "Hecho con", en = "Built with" }, value = "Rust, WebAssembly, three.js" },
 ]
 links = [
-  { label = { es = "Visitar el sitio", en = "Visit site", ko = "사이트 방문" }, url = "https://nojsuon.github.io/matimati/" },
-  { label = { es = "Código fuente", en = "Source", ko = "소스 코드" }, url = "https://github.com/NojSuon/matimati" },
+  { label = { es = "Jugar", en = "Play" }, url = "https://nojsun.github.io/candy/" },
+  { label = { es = "Código fuente", en = "Source" }, url = "https://github.com/nojsun/candy" },
+]
+images = [{ src = "images/gastronomio/1.webp" }]
+
+[[project]]
+slug = "farther-waves"
+title = "Farther Waves"
+discipline = "software"
+year = "2026"
+kind.es = "Videojuego · Rust, three.js"
+kind.en = "Video game · Rust, three.js"
+summary.es = "Un juego steampunk de pesca y comercio en un océano Índico imaginario, a bordo de un remolcador de vapor."
+summary.en = "A steampunk fishing and trading game on an imaginary Indian Ocean, aboard a paddle tug."
+body.es = """
+Navega entre siete puertos, pesca, comercia, compra edificios y sobrevive a un clima muy raro: granizo de engranes, lluvia de ranas, chubascos de patos.
+
+La simulación está en Rust compilado a WebAssembly, y JavaScript con three.js dibuja el mar y la interfaz. Funciona en computadora, tableta y teléfono.
+"""
+body.en = """
+Sail between seven ports, fish, trade, buy buildings and survive very weird weather: gear hail, frog rain, duck downpours.
+
+The simulation is Rust compiled to WebAssembly, and JavaScript with three.js draws the sea and the interface. It runs on computers, tablets and phones.
+"""
+facts = [
+  { label = { es = "Hecho con", en = "Built with" }, value = "Rust, WebAssembly, three.js" },
+]
+links = [
+  { label = { es = "Código fuente", en = "Source" }, url = "https://github.com/nojsun/farther_waves" },
+]
+images = [{ src = "images/farther-waves/1.webp" }]
+
+[[project]]
+slug = "urbanitas"
+title = "Urbanitas"
+discipline = "software"
+year = "2026"
+kind.es = "Arquitectura procedural · Rust"
+kind.en = "Procedural architecture · Rust"
+summary.es = "Un generador y constructor de paisajes, pueblos y casas, donde la arquitectura se vuelve un conjunto de reglas."
+summary.en = "A generator and builder for landscapes, towns and houses, where architecture becomes a set of rules."
+body.es = """
+Urbanitas trabaja en tres escalas. Genera terreno: colinas, montañas, valles, mares con playas o acantilados, lagos y ríos. Haz clic donde va la plaza y un pueblo crece hacia afuera siguiendo las curvas de nivel, con sus casas mirando a las calles, cada una en su propia terraza.
+
+Cada casa se genera a partir de unos pocos parámetros (pisos, tamaño, tipo, habitaciones, forma de la planta y estilo) hasta sus arcos, ventanas, balcones, techo y jardín. Todo está hecho de piezas modulares, así que cualquier casa puede editarse pieza por pieza, guardarse como diseño y reutilizarse en los pueblos.
+"""
+body.en = """
+Urbanitas works at three scales. It generates terrain: hills, mountains, valleys, seas with beaches or cliffs, lakes and rivers. Click where the piazza goes and a town grows outwards along the contours, its houses facing the streets, each on its own terraced pad.
+
+Every house is generated from a few parameters (floors, size, type, rooms, plan shape and style) down to its archways, windows, balconies, roof and garden. Everything is made of modular parts, so any house can be edited piece by piece, saved as a design, and reused by the towns.
+"""
+facts = [
+  { label = { es = "Hecho con", en = "Built with" }, value = "Rust" },
 ]
 
 [[project]]
 slug = "rust-terrain"
 title = "Rust Terrain"
-discipline = "tools"
+discipline = "software"
 year = "2026"
 kind.es = "Estudio de terreno · Rust, Bevy"
 kind.en = "Terrain study · Rust, Bevy"
-kind.ko = "지형 연구 · Rust, Bevy"
 summary.es = "Un terreno recorrible construido con el motor de juegos Bevy."
 summary.en = "A walkable terrain built with the Bevy game engine."
-summary.ko = "Bevy 게임 엔진으로 만든, 걸어 다닐 수 있는 지형."
 facts = [
-  { label = { es = "Hecho con", en = "Built with", ko = "사용 기술" }, value = "Rust, Bevy" },
+  { label = { es = "Hecho con", en = "Built with" }, value = "Rust, Bevy" },
 ]
-links = [
-  { label = { es = "Código fuente", en = "Source", ko = "소스 코드" }, url = "https://github.com/NojSuon/rust-terrain" },
-]
-
-# ─── Arts & Design ────────────────────────────────────────────────────────────
-# Placeholders: replace them with your work and remove `draft = true`.
-
-[[project]]
-slug = "art-project-one"
-title.es = "Proyecto de arte uno"
-title.en = "Art project one"
-title.ko = "예술 프로젝트 1"
-discipline = "art"
-year = "2026"
-kind.es = "Serie · Técnica"
-kind.en = "Series · Medium"
-kind.ko = "연작 · 매체"
-summary.es = "Provisional. Una o dos frases sobre la obra."
-summary.en = "Placeholder. One or two sentences about the work."
-summary.ko = "임시 내용. 작품에 대해 한두 문장으로 적어 주세요."
-facts = [
-  { label = { es = "Técnica", en = "Medium", ko = "매체" }, value = { es = "Tinta sobre papel", en = "Ink on paper", ko = "종이에 잉크" } },
-  { label = { es = "Tamaño", en = "Size", ko = "크기" }, value = "00 × 00 cm" },
-]
-draft = true
-
-[[project]]
-slug = "design-project-one"
-title.es = "Proyecto de diseño uno"
-title.en = "Design project one"
-title.ko = "디자인 프로젝트 1"
-discipline = "art"
-year = "2025"
-kind.es = "Identidad · Cliente"
-kind.en = "Identity · Client"
-kind.ko = "아이덴티티 · 클라이언트"
-summary.es = "Provisional. Una o dos frases sobre el encargo y el resultado."
-summary.en = "Placeholder. One or two sentences about the brief and the result."
-summary.ko = "임시 내용. 의뢰 내용과 결과를 한두 문장으로 적어 주세요."
-draft = true

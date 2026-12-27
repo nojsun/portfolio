@@ -9,8 +9,8 @@
   --grid: rgb(21 21 21 / 0.035);
   --accent: #e3401b;
   --plate-bg: #ecebe5;
-  --sans: "Inter Tight", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, "Noto Sans KR", monospace;
+  --sans: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --pad: clamp(16px, 3vw, 40px);
   --gap: clamp(16px, 2vw, 24px);
   color-scheme: light;
@@ -92,10 +92,6 @@ a { color: inherit; }
 .langs a:hover { color: var(--ink); }
 .langs a[aria-current] { color: var(--ink); border-bottom-color: var(--accent); }
 
-/* Korean: keep words whole when lines wrap. */
-:lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
-:lang(ko) .statement, :lang(ko) .sheet-head h1 { letter-spacing: -0.02em; line-height: 1.15; }
-
 .theme-toggle {
   padding: 6px 10px;
   border: 1px solid var(--line);
@@ -115,6 +111,17 @@ main { padding: 0 var(--pad); }
 .label a:hover { color: var(--ink); }
 
 .cover { padding: clamp(72px, 16vh, 180px) 0 clamp(64px, 10vh, 120px); }
+
+.cover:has(.hero-model) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  column-gap: var(--gap);
+  align-items: center;
+  padding-top: clamp(32px, 6vh, 72px);
+}
+.cover:has(.hero-model) > .label, .cover:has(.hero-model) > .legend { grid-column: 1 / -1; }
+.cover:has(.hero-model) .statement { font-size: clamp(2.2rem, 4.2vw, 4.2rem); }
+.cover:has(.hero-model) .legend { margin-top: clamp(24px, 4vh, 48px); }
 
 .statement {
   margin: 0;
@@ -245,6 +252,27 @@ a.row:hover .code { color: var(--accent); }
 .plate .acc { stroke: var(--accent); }
 .plate text { font-family: var(--mono); font-size: 9px; letter-spacing: 0.04em; fill: currentColor; stroke: none; }
 
+/* ── 3D models (static/viewer.js) ────────────────────────────────────────── */
+
+.model { position: relative; aspect-ratio: 16 / 9; width: 100%; max-height: max(420px, 74vh); }
+.model canvas, .model img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.model canvas { cursor: grab; }
+.model canvas:active { cursor: grabbing; }
+.model p { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; color: var(--mute); text-align: center; }
+.model-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; min-height: 52px; padding: 4px 12px; border-top: 1px solid var(--line); }
+.model-bar label { display: flex; align-items: center; gap: 12px; }
+.model-bar label[hidden] { display: none; }
+.model-bar input { width: 160px; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.model-bar .hint { margin-left: auto; color: var(--mute); }
+
+.hero-model { margin: 0; min-width: 0; }
+.hero-model .model { aspect-ratio: 4 / 3; }
+.hero-model figcaption { color: var(--mute); text-align: right; }
+.hero-model a { text-decoration: none; }
+.hero-model a:hover { color: var(--accent); }
+
+.three { margin-left: 6px; padding: 1px 5px; border: 1px solid var(--line); color: var(--mute); font-size: 10px; }
+
 /* ── Floor plans (src/floorplan.rs) ──────────────────────────────────────────
    Drawn to the Studio K'ak' CAD standard, "planos en naranja": white paper,
    cut walls in Chak with K'ak' poché, furniture in K'ak', grid and floors in
@@ -257,7 +285,7 @@ a.row:hover .code { color: var(--accent); }
   --kak: #f2703a;
   --brasa: #ffa46f;
   --carbon: #1c1917;
-  --archivo: "Archivo", "Noto Sans KR", system-ui, sans-serif;
+  --archivo: "Archivo", system-ui, sans-serif;
   color: var(--chak);
 }
 .plan .wo { stroke: var(--chak); stroke-linecap: square; }
@@ -365,6 +393,7 @@ a.row:hover .code { color: var(--accent); }
 }
 .fig { grid-column: 1 / -1; margin: 0; background: var(--plate-bg); border: 1px solid var(--line); }
 .fig.schematic { grid-column: 3 / span 8; }
+.fig.half { grid-column: span 6; }
 .fig img { display: block; width: 100%; height: auto; }
 .fig figcaption { padding: 10px 12px; border-top: 1px solid var(--line); color: var(--mute); }
 
@@ -405,6 +434,7 @@ a.row:hover .code { color: var(--accent); }
 /* ── Narrow screens ──────────────────────────────────────────────────────── */
 
 @media (max-width: 900px) {
+  .cover:has(.hero-model) { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
   .bar { grid-template-columns: auto 1fr auto; }
   .disciplines { justify-self: center; gap: 18px; }
   .disciplines .dn { display: none; }
@@ -420,6 +450,14 @@ a.row:hover .code { color: var(--accent); }
 }
 
 @media (max-width: 640px) {
+  .fig.half { grid-column: 1 / -1; }
+  .model-fig .model { aspect-ratio: 4 / 5; }
+  .model-bar .hint { margin: 0 0 8px; }
+  .schedule { font-size: 13px; }
+  .schedule th, .schedule td { padding-right: 6px; }
+  .schedule th { font-size: 9.5px; letter-spacing: 0.02em; }
+  .schedule td.mono { font-size: 11px; letter-spacing: 0; }
+  .model-bar label { flex: 1 1 100%; justify-content: space-between; }
   .bar { gap: 10px; }
   .bar-end { gap: 8px; }
   .disciplines { gap: 12px; }

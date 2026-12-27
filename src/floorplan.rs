@@ -5,6 +5,8 @@
 //! Everything is measured in millimetres, y pointing down (north is up).
 //! The plan format is documented in `content/plans/README.md`.
 
+pub mod solid;
+
 use serde::Deserialize;
 use std::{collections::BTreeMap, fmt::Write, fs};
 
@@ -501,7 +503,7 @@ pub struct Drawing {
 
 /// Reads and draws `content/plans/<name>.toml`. `id` must be unique per page
 /// (the project slug): it prefixes the SVG pattern ids.
-/// `lang` is a language code ("es", "en", "ko"): room names, level names
+/// `lang` is a language code ("es", "en"): room names, level names
 /// and the drawing's own words are translated with `content/plans/words.toml`.
 pub fn load(name: &str, id: &str, lang: &str) -> Result<Drawing, String> {
     let path = format!("content/plans/{name}.toml");
@@ -538,7 +540,7 @@ const UI_WORDS: [&str; 16] = [
 ];
 
 /// English words of the plans → their translations, from `words.toml`:
-/// `"Kitchen" = { es = "Cocina", ko = "주방" }`.
+/// `"Kitchen" = { es = "Cocina" }`.
 pub struct Dict {
     lang: String,
     words: BTreeMap<String, BTreeMap<String, String>>,
@@ -1437,7 +1439,7 @@ mod tests {
                 continue;
             }
             let name = path.file_stem().unwrap().to_str().unwrap().to_string();
-            for lang in ["es", "en", "ko"] {
+            for lang in ["es", "en"] {
                 let d = load(&name, &name, lang).unwrap_or_else(|e| panic!("{e}"));
                 assert!(d.svg.starts_with("<svg") && d.svg.ends_with("</svg>"));
                 assert!(!d.svg.contains("NaN"), "{name}: NaN in drawing");
@@ -1451,21 +1453,19 @@ mod tests {
 
     #[test]
     fn every_word_is_translated() {
-        for lang in ["es", "ko"] {
-            let d = Dict::load(lang).unwrap();
-            let mut missing: Vec<String> = UI_WORDS.iter().filter(|w| !d.knows(w)).map(|w| w.to_string()).collect();
-            for entry in fs::read_dir("content/plans").unwrap() {
-                let path = entry.unwrap().path();
-                if path.extension().and_then(|e| e.to_str()) != Some("toml") || path.ends_with("words.toml") {
-                    continue;
-                }
-                let plan: Plan = toml::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
-                missing.extend(plan_words(&plan).into_iter().filter(|w| !d.knows(w)));
+        let d = Dict::load("es").unwrap();
+        let mut missing: Vec<String> = UI_WORDS.iter().filter(|w| !d.knows(w)).map(|w| w.to_string()).collect();
+        for entry in fs::read_dir("content/plans").unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().and_then(|e| e.to_str()) != Some("toml") || path.ends_with("words.toml") {
+                continue;
             }
-            missing.sort();
-            missing.dedup();
-            assert!(missing.is_empty(), "{WORDS} has no {lang} for: {missing:?}");
+            let plan: Plan = toml::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+            missing.extend(plan_words(&plan).into_iter().filter(|w| !d.knows(w)));
         }
+        missing.sort();
+        missing.dedup();
+        assert!(missing.is_empty(), "{WORDS} has no Spanish for: {missing:?}");
     }
 
     #[test]
