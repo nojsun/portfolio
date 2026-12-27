@@ -288,12 +288,16 @@ struct Fact {
 
 #[derive(Deserialize)]
 struct Image {
-    src: String,
+    /// A path inside `static/`; one per language when the image has words.
+    src: Text,
     #[serde(default)]
     caption: Text,
     /// Half the page wide, so two sit side by side.
     #[serde(default)]
     half: bool,
+    /// A drawing with small print: phones scroll it sideways, not shrink it.
+    #[serde(default)]
+    drawing: bool,
 }
 
 #[derive(Deserialize)]
@@ -462,11 +466,14 @@ fn validate(projects: &[Project]) -> Res<()> {
             return Err(format!("project {:?}: slug used twice", p.slug).into());
         }
         for img in &p.images {
-            if img.src.starts_with('/') || img.src.contains("..") || img.src.contains("://") {
-                return Err(format!("project {:?}: image {:?} must be a path inside static/", p.slug, img.src).into());
-            }
-            if !Path::new("static").join(&img.src).exists() {
-                eprintln!("warning: project {:?}: static/{} not found", p.slug, img.src);
+            for lang in Lang::ALL {
+                let src = img.src.get(lang);
+                if src.starts_with('/') || src.contains("..") || src.contains("://") {
+                    return Err(format!("project {:?}: image {src:?} must be a path inside static/", p.slug).into());
+                }
+                if !Path::new("static").join(src).exists() {
+                    eprintln!("warning: project {:?}: static/{src} not found", p.slug);
+                }
             }
         }
         if !p.draft {
@@ -488,12 +495,12 @@ fn validate(projects: &[Project]) -> Res<()> {
 // -------------------------------------------------------------- rendering ---
 
 /// The floor plan, the first image, or the generated drawing.
-fn figure(s: &Sheet, assets: &str) -> String {
+fn figure(s: &Sheet, assets: &str, lang: Lang) -> String {
     if let Some(plan) = &s.plan {
         return plan.svg.clone();
     }
     match s.p.images.first() {
-        Some(img) => format!(r#"<img src="{assets}{}" alt="">"#, esc(&img.src)),
+        Some(img) => format!(r#"<img src="{assets}{}" alt="">"#, esc(img.src.get(lang))),
         None => plate::plate(&s.p.slug, &s.code),
     }
 }
@@ -510,14 +517,15 @@ fn viewer(s: &Sheet, m: &Model3d, assets: &str, lang: Lang, hero: bool) -> Strin
         ),
     };
     let poster = match s.p.images.first() {
-        Some(img) => format!(r#"<img src="{assets}{}" alt="">"#, esc(&img.src)),
+        Some(img) => format!(r#"<img src="{assets}{}" alt="">"#, esc(img.src.get(lang))),
         None => String::new(),
     };
     let bar = if hero { String::new() } else { format!(r#"<div class="model-bar mono">{sliders}<span class="hint">{}</span></div>"#, ui.turn) };
     format!(
-        r#"<div class="model"{} data-src="{assets}models/{}.bin"{attrs} data-label="{}: {}" data-error="{}">{poster}</div>{bar}"#,
+        r#"<div class="model"{} data-src="{assets}models/{}.bin?v={}"{attrs} data-label="{}: {}" data-error="{}">{poster}</div>{bar}"#,
         if hero { " data-hero" } else { "" },
         s.p.slug,
+        version(&m.bytes),
         ui.model,
         esc(s.p.title.get(lang)),
         ui.no_model,
@@ -570,8 +578,8 @@ fn page(site: &Site, here: &Here, title: &str, description: &str, sheet_code: &s
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500&display=swap">
-  <link rel="stylesheet" href="{assets}style.css">
-  <script src="{assets}main.js" defer></script>{viewer}
+  <link rel="stylesheet" href="{assets}{style}">
+  <script src="{assets}{script}" defer></script>{viewer}
 </head>
 <body>
   <header class="bar">
@@ -600,7 +608,9 @@ fn page(site: &Site, here: &Here, title: &str, description: &str, sheet_code: &s
 </html>
 "##,
         code = lang.code(),
-        viewer = if main.contains(r#"<div class="model""#) { format!("\n  <script type=\"module\" src=\"{assets}viewer.js\"></script>") } else { String::new() },
+        style = stamped("style.css"),
+        script = stamped("main.js"),
+        viewer = if main.contains(r#"<div class="model""#) { format!("\n  <script type=\"module\" src=\"{assets}{}\"></script>", stamped("viewer.js")) } else { String::new() },
         title = esc(title),
         description = esc(description),
         home_link = if home.is_empty() { "./" } else { home },
@@ -683,7 +693,7 @@ fn render_index(site: &Site, all: &[Sheet], lang: Lang) -> String {
                         kind = esc(s.p.kind.get(lang)),
                         three = if s.model.is_some() { r#" <span class="three mono">3D</span>"# } else { "" },
                         year = esc(&s.p.year),
-                        fig = figure(s, here.assets),
+                        fig = figure(s, here.assets, lang),
                     )
                 })
                 .collect()
@@ -796,11 +806,11 @@ fn render_sheet(site: &Site, all: &[Sheet], i: usize, lang: Lang) -> String {
     // With a model, the first image is only its poster.
     for img in p.images.iter().skip(usize::from(s.model.is_some())) {
         let caption = esc(img.caption.get(lang));
-        let class = if img.half { "half" } else { "" };
-        fig(class, &format!(r#"<img src="{assets}{}" alt="{caption}" loading="lazy">"#, esc(&img.src)), &caption);
+        let class = if img.half { "half" } else if img.drawing { "drawing" } else { "" };
+        fig(class, &format!(r#"<img src="{assets}{}" alt="{caption}" loading="lazy">"#, esc(img.src.get(lang))), &caption);
     }
     if s.model.is_none() && s.plan.is_none() && p.images.is_empty() {
-        fig("schematic", &figure(s, assets), ui.schematic);
+        fig("schematic", &figure(s, assets, lang), ui.schematic);
     }
     if let Some(plan) = &s.plan {
         plates.push_str(&plan.schedule);
@@ -844,6 +854,28 @@ fn render_sheet(site: &Site, all: &[Sheet], i: usize, lang: Lang) -> String {
 
 // ------------------------------------------------------------------ build ---
 
+/// Eight characters that change when the contents do (FNV-1a).
+fn version(bytes: &[u8]) -> String {
+    format!("{:08x}", bytes.iter().fold(0x811c_9dc5_u32, |h, b| (h ^ u32::from(*b)).wrapping_mul(0x0100_0193)))
+}
+
+/// A script or style in `static/` with its version, as `style.css?v=…`.
+/// Browsers keep files for a while, and a page that gets today's HTML with
+/// yesterday's style falls apart; a new address is always fetched anew.
+fn stamped(file: &str) -> String {
+    let bytes = if file == "viewer.js" { viewer_js().map(String::into_bytes) } else { fs::read(Path::new("static").join(file)) };
+    format!("{file}?v={}", version(&bytes.unwrap_or_default()))
+}
+
+/// `static/viewer.js` with versions on the files that it imports.
+fn viewer_js() -> io::Result<String> {
+    let mut js = fs::read_to_string("static/viewer.js")?;
+    for file in ["shaders.js", "vendor/three.js"] {
+        js = js.replace(&format!("\"./{file}\""), &format!("\"./{}\"", stamped(file)));
+    }
+    Ok(js)
+}
+
 fn copy_dir(from: &Path, to: &Path) -> io::Result<()> {
     fs::create_dir_all(to)?;
     for entry in fs::read_dir(from)? {
@@ -876,6 +908,7 @@ fn build(include_drafts: bool) -> Res<()> {
         fs::remove_dir_all(dist)?;
     }
     copy_dir(Path::new("static"), dist)?;
+    fs::write(dist.join("viewer.js"), viewer_js()?)?;
     let models = build_models(&projects.project)?;
     fs::create_dir_all(dist.join("models"))?;
     for (slug, m) in &models {
@@ -1003,6 +1036,13 @@ mod tests {
     }
 
     #[test]
+    fn scripts_import_versioned_files() {
+        let js = viewer_js().unwrap();
+        assert!(js.contains(r#""./shaders.js?v="#) && js.contains(r#""./vendor/three.js?v="#));
+        assert_ne!(version(b"a"), version(b"b"));
+    }
+
+    #[test]
     fn escapes_html() {
         assert_eq!(esc(r#"<a href="x">&'"#), "&lt;a href=&quot;x&quot;&gt;&amp;&#39;");
     }
@@ -1098,10 +1138,10 @@ mod tests {
         let en = render_sheet(&site, &all, 0, Lang::En);
         assert!(en.contains(r#"href="../../../work/t1/" hreflang="es""#));
         assert!(en.contains(r#"href="../../../en/work/t1/" hreflang="en""#));
-        assert!(en.contains(r#"href="../../../style.css""#));
+        assert!(en.contains(r#"href="../../../style.css?v="#));
         let es = render_index(&site, &all, Lang::Es);
         assert!(es.contains(r#"href="en/" hreflang="en""#));
-        assert!(es.contains(r#"href="style.css""#));
+        assert!(es.contains(r#"href="style.css?v="#));
     }
 
     #[test]

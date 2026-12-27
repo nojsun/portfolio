@@ -16,7 +16,7 @@ The site is in **Spanish** (the main language, at the root) and **English** (`en
 
 - **Rust** (`src/`) reads the content and writes the static site to `dist/`: the index and one page per project at `work/<slug>/`, once per language. Projects without images get a generated line drawing (`src/plate.rs`), always the same one for the same project. Floor plans are drawn from data (`src/floorplan.rs`, `content/plans/`).
 - **3D models** are built by Rust too, as small binary files in `dist/models/` (`src/model.rs` describes the format). Every floor plan is stood up in 3D from the same data as its drawing (`src/floorplan/solid.rs`; plans hold no heights, so those are assumed there), and `content/models/` holds buildings made from a kit of parts.
-- **three.js** (`static/viewer.js`) shows them. It loads only when a model scrolls into view and draws only when something changes. `static/vendor/three.js` holds just the parts of three.js the viewer uses; `tools/three/build.sh` rebuilds it, and is only needed to update three.js.
+- **three.js** (`static/viewer.js`) shows them. It loads only when a model scrolls into view and draws only when something changes. Its shaders (`static/shaders.js`) compute earth, timber, stone and glass from positions, so there are no textures to download; once a model rests, it averages up to 64 frames (at most 2.5 s) for soft shadows, then stops. `static/vendor/three.js` holds just the parts of three.js the viewer uses; `tools/three/build.sh` rebuilds it, and is only needed to update three.js.
 - **JavaScript** (`static/main.js`) adds the Paper/Blueprint theme switch, the cursor coordinate readout, and the drawing preview that follows the cursor over the index. The site works without it.
 
 | Folder / file | What it holds |

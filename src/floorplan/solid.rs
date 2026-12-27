@@ -5,7 +5,7 @@
 //! The plans carry no heights, so the ones below are assumed for every model.
 
 use super::*;
-use crate::model::{Instance, Mesh, Model, Rgb, Role};
+use crate::model::{Finish, Instance, Mesh, Model, Paint, Role};
 
 /// Clear height of a storey, and the slab on top of it.
 pub const CLEAR: f64 = 2.7;
@@ -16,22 +16,22 @@ const WINDOW_HEAD: f64 = 2.3;
 /// How far each level lifts off the one below when the model is pulled apart.
 const LIFT: f64 = 4.5;
 
-const WALL: Rgb = [0xf5, 0xf1, 0xea];
-const FLOOR: Rgb = [0xe6, 0xdd, 0xcf];
-const TIMBER: Rgb = [0xd9, 0xb3, 0x86];
-const TILE: Rgb = [0xd5, 0xd9, 0xd6];
-const PAVING: Rgb = [0xc9, 0xbd, 0xab];
-const BASE: Rgb = [0xd9, 0xcd, 0xbb];
-const STAIR: Rgb = [0xe9, 0xc3, 0xa4];
-const WOOD: Rgb = [0xc9, 0x8f, 0x62];
-const SOFT: Rgb = [0xff, 0xa4, 0x6f];
-const LINEN: Rgb = [0xfb, 0xf6, 0xee];
-const FIXTURE: Rgb = [0xff, 0xff, 0xff];
-const DARK: Rgb = [0x4a, 0x43, 0x3d];
-const METAL: Rgb = [0xa9, 0xa4, 0x9c];
-const LEAF: Rgb = [0x7d, 0x8f, 0x5a];
-const TRUNK: Rgb = [0x7a, 0x55, 0x3c];
-const GLASS: Rgb = [0x9f, 0xbf, 0xc4];
+const WALL: Paint = Paint::new([0xf5, 0xf1, 0xea], Finish::Plaster);
+const FLOOR: Paint = Paint::new([0xe6, 0xdd, 0xcf], Finish::Plaster);
+const TIMBER: Paint = Paint::new([0xd9, 0xb3, 0x86], Finish::Boards);
+const TILE: Paint = Paint::new([0xd5, 0xd9, 0xd6], Finish::Tile);
+const PAVING: Paint = Paint::new([0xc9, 0xbd, 0xab], Finish::Paving);
+const BASE: Paint = Paint::new([0xd9, 0xcd, 0xbb], Finish::Stone);
+const STAIR: Paint = Paint::new([0xe9, 0xc3, 0xa4], Finish::Stone);
+const WOOD: Paint = Paint::new([0xc9, 0x8f, 0x62], Finish::Wood);
+const SOFT: Paint = Paint::new([0xff, 0xa4, 0x6f], Finish::Cloth);
+const LINEN: Paint = Paint::new([0xfb, 0xf6, 0xee], Finish::Cloth);
+const FIXTURE: Paint = Paint::new([0xff, 0xff, 0xff], Finish::Plaster);
+const DARK: Paint = Paint::new([0x4a, 0x43, 0x3d], Finish::Metal);
+const METAL: Paint = Paint::new([0xa9, 0xa4, 0x9c], Finish::Metal);
+const LEAF: Paint = Paint::new([0x7d, 0x8f, 0x5a], Finish::Leaf);
+const TRUNK: Paint = Paint::new([0x7a, 0x55, 0x3c], Finish::Wood);
+const GLASS: Paint = Paint::new([0x9f, 0xbf, 0xc4], Finish::Plaster);
 
 pub struct Solid {
     pub model: Model,
@@ -122,11 +122,11 @@ impl Builder {
         let m = |v: f64, k: usize| (v - self.c[k]) / 1000.0;
         ([m(r[0], 0), y0, m(r[1], 1)], [m(r[2], 0), y1, m(r[3], 1)])
     }
-    fn solid_box(&mut self, r: [f64; 4], y0: f64, y1: f64, c: Rgb) {
+    fn solid_box(&mut self, r: [f64; 4], y0: f64, y1: f64, c: Paint) {
         let (a, b) = self.corners(r, y0, y1);
         self.solid.cuboid(a, b, c);
     }
-    fn loose_box(&mut self, r: [f64; 4], y0: f64, y1: f64, c: Rgb) {
+    fn loose_box(&mut self, r: [f64; 4], y0: f64, y1: f64, c: Paint) {
         let (a, b) = self.corners(r, y0, y1);
         self.loose.cuboid(a, b, c);
     }

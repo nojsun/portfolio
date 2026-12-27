@@ -12,7 +12,9 @@
 #   links       Buttons to live sites, source, publications (optional)
 #   images      Files you put in static/, e.g. static/images/casa/1.jpg →
 #               src = "images/casa/1.jpg". The first one is the preview.
-#               `half = true` puts two side by side.
+#               `half = true` puts two side by side; `drawing = true` keeps
+#               small print readable on phones. An image with words can have
+#               one file per language: src = { es = "…", en = "…" }.
 #               Without images, a drawing is generated for the project.
 #   plan        A floor plan from content/plans/<plan>.toml, shown as a drawing
 #               and as a 3D model (optional)
@@ -61,6 +63,43 @@ facts = [
 ]
 images = [{ src = "images/earth-house/1.webp" }]
 model = "earth-house"
+
+[[project]]
+slug = "casa-benavidez"
+title = "Casa Benavídez"
+discipline = "architecture"
+year = "2026"
+kind.es = "Vivienda · Diez alternativas de planta"
+kind.en = "House · Ten floor plan alternatives"
+summary.es = "Una misma casa pensada de diez maneras: cuatro recámaras, estudio y piscina en una barra larga y estrecha de dos plantas."
+summary.en = "One house thought through ten ways: four bedrooms, a study and a pool in a long, narrow bar on two floors."
+body.es = """
+Todas las alternativas resuelven el mismo programa: cuatro recámaras, tres baños, estudio, lavado, guardado y piscina. Lo que cambia es la idea que ordena la casa: un patio, un puente, un pabellón aparte, un muro curvo.
+
+En casi todas, la sala, el comedor y la cocina forman un solo espacio de lado a lado de la barra, con vidrio a ambos jardines.
+"""
+body.en = """
+Every alternative answers the same brief: four bedrooms, three bathrooms, a study, laundry, storage and a pool. What changes is the idea that orders the house: a patio, a bridge, a separate pavilion, a curved wall.
+
+In almost all of them, the living room, dining room and kitchen share one space across the depth of the bar, with glass to both gardens.
+"""
+facts = [
+  { label = { es = "Estudio", en = "Studio" }, value = "Studio K'ak'" },
+  { label = { es = "Etapa", en = "Stage" }, value = { es = "Anteproyecto", en = "Schematic design" } },
+  { label = { es = "Superficie", en = "Floor area" }, value = "161–199 m²" },
+]
+images = [
+  { drawing = true, src = { es = "images/casa-benavidez/01-es.svg", en = "images/casa-benavidez/01-en.svg" }, caption = { es = "01 Barra lineal. Toda la vida diaria en un solo espacio de 13.5 m; arriba, la suite se abre a una terraza sobre la cocina.", en = "01 Linear bar. All of daily life in one 13.5 m room; upstairs, the main suite opens to a terrace over the kitchen." } },
+  { drawing = true, src = { es = "images/casa-benavidez/02-es.svg", en = "images/casa-benavidez/02-en.svg" }, caption = { es = "02 Casa patio. Dos alas y un patio con piscina entre ellas. Se entra por el patio, y arriba un puente vidriado las une.", en = "02 Patio house. Two wings with a patio and pool between them. You enter through the patio, and a glazed bridge joins them upstairs." } },
+  { drawing = true, src = { es = "images/casa-benavidez/03-es.svg", en = "images/casa-benavidez/03-en.svg" }, caption = { es = "03 Casa y pabellón de visitas. Las visitas tienen su propio pabellón de una planta, separado por un patio con pérgola.", en = "03 House and guest pavilion. Guests get a single-storey pavilion of their own, across a pergola patio." } },
+  { drawing = true, src = { es = "images/casa-benavidez/04-es.svg", en = "images/casa-benavidez/04-en.svg" }, caption = { es = "04 Casa colonial. Un zaguán al centro, una galería de arcos y una piscina tratada como estanque.", en = "04 Colonial house. A central zaguán, an arched gallery and a pool treated as a pond." } },
+  { drawing = true, src = { es = "images/casa-benavidez/05-es.svg", en = "images/casa-benavidez/05-en.svg" }, caption = { es = "05 Casa escalonada. La planta alta se acorta y deja una terraza de 31 m² con parrilla.", en = "05 Stepped house. The upper floor stops short, leaving a 31 m² terrace with a grill." } },
+  { drawing = true, src = { es = "images/casa-benavidez/06-es.svg", en = "images/casa-benavidez/06-en.svg" }, caption = { es = "06 Casa de núcleo central. La escalera al centro reparte la casa: los niños de un lado, la suite del otro.", en = "06 Central core house. A stair in the middle splits the house: children on one side, the main suite on the other." } },
+  { drawing = true, src = { es = "images/casa-benavidez/07-es.svg", en = "images/casa-benavidez/07-en.svg" }, caption = { es = "07 Casa orgánica. Un muro de ladrillo ondulante: cada curva forma una bahía para un ambiente.", en = "07 Organic house. A waving brick wall: each curve makes a bay for a room." } },
+  { drawing = true, src = { es = "images/casa-benavidez/08-es.svg", en = "images/casa-benavidez/08-en.svg" }, caption = { es = "08 Casa de patios de luz. Dos patios abiertos al cielo llevan luz al centro; uno queda dentro del estar.", en = "08 Light-court house. Two courts open to the sky bring light to the middle; one sits inside the living space." } },
+  { drawing = true, src = { es = "images/casa-benavidez/09-es.svg", en = "images/casa-benavidez/09-en.svg" }, caption = { es = "09 Casa puente. La planta alta cruza sobre un pasaje abierto que une los dos jardines.", en = "09 Bridge house. The upper floor crosses over an open passage that links both gardens." } },
+  { drawing = true, src = { es = "images/casa-benavidez/10-es.svg", en = "images/casa-benavidez/10-en.svg" }, caption = { es = "10 Casa de doble altura. Una sala de doble altura con el estudio en un puente sobre ella.", en = "10 Double-height house. A double-height living room with the study on a bridge above it." } },
+]
 
 [[project]]
 slug = "corner-boutique"
