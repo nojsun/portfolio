@@ -323,6 +323,9 @@ a.row:hover .code { color: var(--accent); }
 
 .fig.plan-fig { overflow-x: auto; }
 .fig.plan-fig .plan { min-width: 640px; }
+.fig.drawing { overflow-x: auto; }
+.fig.drawing img { min-width: 640px; }
+.fig.drawing figcaption { position: sticky; left: 0; }
 
 .schedule {
   grid-column: 3 / span 8;

@@ -2,6 +2,17 @@
 // described in src/model.rs). Nothing loads until a model scrolls near the
 // screen, and a frame is only drawn when something changes, so an idle page
 // uses no GPU.
+//
+// While a model moves, each frame is a quick one: one sun, one shadow. Once it
+// rests, the picture is refined for a moment by averaging frames, each with the
+// sun nudged and one more spot of the sky switched on. That gives soft shadows,
+// shade in the corners and smooth edges for the price of plain frames. Then it
+// stops.
+
+import { copy, develop, glazing, ground as shadowed, surface } from "./shaders.js";
+
+const FRAMES = 64; // averaged at rest
+const PATIENCE = 2500; // ms after which a slow device stops refining
 
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -61,26 +72,34 @@ async function start(box) {
   const top = Number(box.dataset.top), storey = Number(box.dataset.storey);
 
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const sharpness = Math.min(devicePixelRatio, 2);
+  renderer.setPixelRatio(sharpness);
+  renderer.toneMapping = T.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.15;
   renderer.localClippingEnabled = plan;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false;
 
+  const canvas = renderer.domElement;
   const scene = new T.Scene();
-  scene.add(new T.HemisphereLight("#ffffff", "#c9b8a2", 2.1));
-  const sun = new T.DirectionalLight("#fff1de", 2.4);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.normalBias = 0.04;
-  sun.shadow.bias = -0.0005;
-  scene.add(sun, sun.target);
+  const ambient = new T.HemisphereLight("#edf0f3", "#cdb08e");
+  const sun = new T.DirectionalLight("#ffe9cf"), sky = new T.DirectionalLight("#d5e4f7");
+  scene.add(ambient);
+  const small = matchMedia("(pointer: coarse)").matches;
+  for (const light of [sun, sky]) {
+    light.castShadow = true;
+    light.shadow.autoUpdate = false;
+    light.shadow.mapSize.setScalar(light === sun && !small ? 2048 : 1024);
+    light.shadow.normalBias = 0.04;
+    light.shadow.bias = -0.0005;
+    scene.add(light, light.target);
+  }
 
   // ── Materials: cut surfaces are the insides of the walls, painted flat ──
   const cutPlane = new T.Plane(new T.Vector3(0, -1, 0), 1e6);
   const clip = plan ? { clippingPlanes: [cutPlane], clipShadows: true } : {};
-  const body = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, ...clip });
-  const glass = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, transparent: true, opacity: plan ? 0.35 : 0.72, depthWrite: false, ...clip });
+  const body = surface(new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, ...clip }));
+  const glass = glazing(new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, transparent: true, opacity: plan ? 0.4 : 0.72, roughness: 0.6, depthWrite: false, ...clip }));
   // Pushed back a little, so the insides never show through the joints between walls.
   const inner = { side: T.BackSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8, ...clip };
   const poche = [new T.MeshBasicMaterial({ color: "#f2703a", ...inner }), null, new T.MeshBasicMaterial({ color: "#ffa46f", ...inner })];
@@ -109,10 +128,10 @@ async function start(box) {
   // ── Pulling apart and cutting, both from 0 to 1 ─────────────────────────
   const up = new T.Vector3(0, 1, 0), size = new T.Vector3().setScalar(model.scale);
   const matrix = new T.Matrix4(), turn = new T.Quaternion(), at = new T.Vector3();
-  let apart = 0, cut = 0;
+  let apart = 0, cut = 0, posed = true; // posed: the shadows are out of date
   const camera = new T.PerspectiveCamera(28, 1, 0.1, 500);
 
-  function pose() {
+  function place() {
     for (const { mesh, placed } of pieces) {
       placed.forEach((p, i) => {
         at.set(p.x + p.ax * apart, p.y + p.ay * apart, p.z + p.az * apart);
@@ -120,6 +139,9 @@ async function start(box) {
       });
       mesh.instanceMatrix.needsUpdate = true;
     }
+  }
+  function pose() {
+    place();
     if (plan) {
       // The cut runs down from the top of the highest wall to just above the
       // lowest floor; at 0 nothing is cut.
@@ -128,19 +150,14 @@ async function start(box) {
     }
     camera.zoom = 1 / (1 + (plan ? 0.25 : 0.5) * apart);
     camera.updateProjectionMatrix();
-    renderer.shadowMap.needsUpdate = true;
+    posed = true;
     draw();
-  }
-
-  let queued = 0;
-  function draw() {
-    if (!queued) queued = requestAnimationFrame(() => { queued = 0; renderer.render(scene, camera); });
   }
 
   const lift = plan ? Math.max(...model.meshes.flatMap((m) => m.placed.map((p) => p.ay))) : 0;
 
   // ── Framing ─────────────────────────────────────────────────────────────
-  pose();
+  place();
   const bounds = new T.Box3();
   for (const { mesh } of pieces) {
     mesh.computeBoundingBox();
@@ -150,15 +167,88 @@ async function start(box) {
   const extent = bounds.getSize(new T.Vector3());
   const radius = extent.length() / 2;
 
-  const ground = new T.Mesh(new T.PlaneGeometry(radius * 8, radius * 8).rotateX(-Math.PI / 2), new T.ShadowMaterial({ opacity: 0.18 }));
-  ground.position.y = bounds.min.y - 0.01;
+  const ground = new T.Mesh(
+    new T.PlaneGeometry(radius * 8, radius * 8).rotateX(-Math.PI / 2),
+    shadowed(new T.ShadowMaterial({ color: "#2b1c10", opacity: 0.3 }), extent.x, extent.z, radius * 0.16),
+  );
+  ground.position.set(middle.x, bounds.min.y - 0.01, middle.z);
   ground.receiveShadow = true;
   scene.add(ground);
 
-  sun.target.position.copy(middle);
-  sun.position.copy(middle).add(new T.Vector3(-0.75, 1.5, 0.85).setLength(radius * 3));
-  const reach = radius * 1.35;
-  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: radius * 0.5, far: radius * 6 });
+  for (const { target, shadow } of [sun, sky]) {
+    target.position.copy(middle);
+    const reach = radius * 1.35;
+    Object.assign(shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: radius * 0.5, far: radius * 6 });
+  }
+
+  // ── Drawing ─────────────────────────────────────────────────────────────
+  const { extensions } = renderer;
+  const refines = extensions.has("EXT_color_buffer_float") || extensions.has("EXT_color_buffer_half_float");
+  const frameOf = (samples, depthBuffer) => new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples, depthBuffer });
+  const latest = frameOf(sharpness > 1 ? 2 : 4, true), average = frameOf(0, false);
+  const paper = new T.Mesh(new T.PlaneGeometry(2, 2));
+  paper.frustumCulled = false;
+  const mixer = new T.ShaderMaterial({
+    ...copy, uniforms: { picture: { value: latest.texture } }, depthTest: false, depthWrite: false,
+    blending: T.CustomBlending, blendSrc: T.ConstantAlphaFactor, blendDst: T.OneMinusConstantAlphaFactor,
+  });
+  const print = new T.ShaderMaterial({ ...develop, uniforms: { picture: { value: average.texture } }, depthTest: false, depthWrite: false, blending: T.NoBlending });
+
+  const sunward = new T.Vector3(-0.75, 1.5, 0.85).normalize();
+  const aim = (light, direction) => {
+    light.position.copy(middle).addScaledVector(direction, radius * 3);
+    light.shadow.needsUpdate = true;
+  };
+  const paint = (material, target) => {
+    paper.material = material;
+    renderer.setRenderTarget(target);
+    renderer.render(paper, camera);
+  };
+
+  // Frame 0 is the quick one; the others each add a little to the average.
+  let count = 0, queued = 0, since = 0;
+  function render() {
+    const { width: w, height: h } = latest;
+    // Evenly spread numbers from 0 to 1 (Roberts' R2 and golden ratio sequences).
+    const [a, b, c, d] = [0.7548776662, 0.5698402910, 0.6180339887, 0.4142135624].map((k) => (0.5 + count * k) % 1);
+    const quick = count === 0;
+    if (!quick || posed) {
+      at.copy(sunward);
+      if (!quick) at.add({ x: (c - 0.5) * 0.09, y: 0, z: (d - 0.5) * 0.09 }).normalize();
+      aim(sun, at);
+      posed = !quick; // the next quick frame needs the sun back in its place
+    }
+    sun.intensity = 3;
+    sky.intensity = quick ? 0 : 3.6;
+    sky.shadow.intensity = quick ? 0 : 1;
+    ambient.intensity = quick ? 2.1 : 0.5;
+    if (!quick) {
+      const y = 0.2 + 0.8 * a, r = Math.sqrt(1 - y * y), turned = b * Math.PI * 2;
+      aim(sky, at.set(r * Math.cos(turned), y, r * Math.sin(turned)));
+      camera.setViewOffset(w, h, c - 0.5, d - 0.5, w, h);
+    }
+    renderer.setRenderTarget(refines ? latest : null);
+    renderer.render(scene, camera);
+    camera.clearViewOffset();
+    if (!refines) return;
+    // The quick frame counts as three, so the picture settles without a jump.
+    mixer.blendAlpha = quick ? 1 : 1 / (count + 3);
+    renderer.autoClear = false;
+    paint(mixer, average);
+    renderer.autoClear = true;
+    paint(print, null);
+  }
+  function step(now) {
+    queued = 0;
+    if (count === 0) since = now;
+    render();
+    count++;
+    if (refines && count <= FRAMES && now - since < PATIENCE) queued = requestAnimationFrame(step);
+  }
+  function draw() {
+    count = 0;
+    queued ||= requestAnimationFrame(step);
+  }
 
   const controls = new T.OrbitControls(camera, renderer.domElement);
   controls.enablePan = false;
@@ -177,7 +267,7 @@ async function start(box) {
       at.set(i & 1 ? extent.x : -extent.x, i & 2 ? extent.y : -extent.y, i & 4 ? extent.z : -extent.z).divideScalar(2);
       distance = Math.max(distance, at.dot(view) + Math.max(Math.abs(at.dot(side)) / wide, Math.abs(at.dot(over)) / tall));
     }
-    distance *= 1.02;
+    distance *= 1.06;
     camera.position.copy(middle).addScaledVector(view, distance);
     camera.near = distance / 50;
     camera.far = distance * 6;
@@ -195,12 +285,18 @@ async function start(box) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     if (!moved) frame();
+    latest.setSize(canvas.width, canvas.height);
+    average.setSize(canvas.width, canvas.height);
     // Setting the size clears the canvas: draw now, not in the next frame.
-    renderer.render(scene, camera);
+    count = 0;
+    render();
+    draw();
   }
 
   // ── Input ───────────────────────────────────────────────────────────────
-  const canvas = renderer.domElement;
+  // Taken out of the flow here too: should the style sheet be missing or old, a
+  // canvas that sizes its own box would grow without end.
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", box.dataset.label);
@@ -257,12 +353,12 @@ async function start(box) {
   // The model on the index page puts itself together once.
   if (hero && !still) {
     const t0 = performance.now(), length = 1800;
-    const step = (now) => {
+    const assemble = (now) => {
       const t = Math.min(1, Math.max(0, (now - t0) / length));
       apart = (1 - t) ** 3;
       pose();
-      if (t < 1) requestAnimationFrame(step);
+      if (t < 1) requestAnimationFrame(assemble);
     };
-    step(t0);
+    assemble(t0);
   }
 }

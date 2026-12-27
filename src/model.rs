@@ -11,7 +11,7 @@
 //! "KAK1"  u32 meshes  u32 instances  f32 scale (metres per position unit)
 //! mesh:      u32 vertices  u32 indices  u32 role
 //!            i16 x, y, z, 0  per vertex
-//!            u8  r, g, b, 255  per vertex (linear colour)
+//!            u8  r, g, b, a  per vertex (linear colour; 255 - a is the finish)
 //!            u16 per index, padded to 4 bytes
 //! instance:  f32 mesh, x, y, z, turn about y (radians), and the x, y, z it
 //!            moves when the model is pulled fully apart
@@ -21,6 +21,47 @@ use serde::Deserialize;
 use std::{collections::BTreeMap, fs};
 
 pub type Rgb = [u8; 3];
+
+/// What a surface is made of, so the viewer's shader can draw its texture.
+/// The numbers are the cases of `finish()` in `static/viewer.js`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Finish {
+    /// Painted plaster; also glass, which has a shader of its own.
+    Plaster = 0,
+    /// Rammed earth, in layers.
+    Earth = 1,
+    Stone = 2,
+    Leaf = 3,
+    Metal = 4,
+    Cloth = 5,
+    /// A timber floor, in boards.
+    Boards = 6,
+    Tile = 7,
+    Paving = 8,
+    /// Timber with its grain along x; along y is one more and z two more.
+    Wood = 9,
+}
+
+/// A colour and what it is painted on.
+#[derive(Clone, Copy, Debug)]
+pub struct Paint {
+    pub rgb: Rgb,
+    pub finish: Finish,
+}
+
+impl Paint {
+    pub const fn new(rgb: Rgb, finish: Finish) -> Self {
+        Paint { rgb, finish }
+    }
+
+    /// The vertex colour of a surface that measures `size`: grain runs along
+    /// the longest side.
+    fn vertex(self, size: [f64; 3]) -> [u8; 4] {
+        let grain = if self.finish == Finish::Wood { (0..3).fold(0, |a, k| if size[k] > size[a] { k } else { a }) } else { 0 };
+        let [r, g, b] = self.rgb.map(linear);
+        [r, g, b, 255 - self.finish as u8 - grain as u8]
+    }
+}
 
 /// What a mesh is, so the viewer can pick its material.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -35,7 +76,7 @@ pub enum Role {
 pub struct Mesh {
     pub role: Role,
     pos: Vec<[f64; 3]>,
-    col: Vec<Rgb>,
+    col: Vec<[u8; 4]>,
     idx: Vec<u32>,
 }
 
@@ -48,7 +89,7 @@ impl Mesh {
         self.idx.is_empty()
     }
 
-    fn vertex(&mut self, p: [f64; 3], c: Rgb) -> u32 {
+    fn vertex(&mut self, p: [f64; 3], c: [u8; 4]) -> u32 {
         self.pos.push(p);
         self.col.push(c);
         self.pos.len() as u32 - 1
@@ -62,10 +103,11 @@ impl Mesh {
     }
 
     /// An axis-aligned box between two corners. Empty boxes are skipped.
-    pub fn cuboid(&mut self, a: [f64; 3], b: [f64; 3], c: Rgb) {
+    pub fn cuboid(&mut self, a: [f64; 3], b: [f64; 3], paint: Paint) {
         if (0..3).any(|k| b[k] - a[k] < 1e-4) {
             return;
         }
+        let c = paint.vertex([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
         // The viewer shades each triangle flat, so the faces share corners.
         let v: Vec<u32> = (0..8)
             .map(|i| {
@@ -79,7 +121,8 @@ impl Mesh {
     }
 
     /// An upright prism with `n` sides that tapers from `r0` to `r1`.
-    pub fn cone(&mut self, centre: [f64; 2], y: [f64; 2], r0: f64, r1: f64, n: u32, c: Rgb) {
+    pub fn cone(&mut self, centre: [f64; 2], y: [f64; 2], r0: f64, r1: f64, n: u32, paint: Paint) {
+        let c = paint.vertex([r0.max(r1) * 2.0, y[1] - y[0], r0.max(r1) * 2.0]);
         let mut ring = |r: f64, y: f64| -> Vec<u32> {
             (0..n)
                 .map(|i| {
@@ -145,8 +188,7 @@ impl Model {
                 o.extend([0, 0]);
             }
             for c in &m.col {
-                o.extend(c.map(linear));
-                o.push(255);
+                o.extend(c);
             }
             for i in &m.idx {
                 o.extend((*i as u16).to_le_bytes());
@@ -187,6 +229,18 @@ fn kit_colour(i: i64) -> Option<Rgb> {
     let hex = KIT_COLOURS.get(n * 6..n * 6 + 6)?;
     let v = u32::from_str_radix(hex, 16).ok()?;
     Some([(v >> 16) as u8, (v >> 8) as u8, v as u8])
+}
+
+/// What the colours of the kit are painted on, by index.
+fn kit_finish(i: i64) -> Finish {
+    match i {
+        0..=11 => Finish::Earth,
+        12..=27 => Finish::Wood, // up to 23 boards and beams, then weathered shingles
+        28..=35 | 60..=63 => Finish::Metal,
+        36..=47 => Finish::Stone,
+        48..=59 => Finish::Leaf,
+        _ => Finish::Plaster,
+    }
 }
 
 /// How a piece moves when the building is pulled apart: (sideways share of its
@@ -259,27 +313,27 @@ pub fn load_kit(name: &str) -> Result<Model, String> {
 fn kit_mesh(piece: &Piece, role: Role) -> Result<Mesh, String> {
     let mut mesh = Mesh::new(role);
     // Faces of one colour share their corners: the viewer shades them flat.
-    let mut shared: BTreeMap<(i64, i64), u32> = BTreeMap::new();
+    let mut shared: BTreeMap<(i64, [u8; 4]), u32> = BTreeMap::new();
     for face in &piece.f {
         let (&colour, corners) = face.split_first().ok_or("an empty face")?;
         if (colour < 0) != (role == Role::Glass) {
             continue;
         }
-        let c = if colour < 0 { KIT_GLASS } else { kit_colour(colour).ok_or_else(|| format!("no colour {colour}"))? };
-        let mut ids = Vec::with_capacity(corners.len());
-        for &corner in corners {
-            let id = match shared.get(&(corner, colour)) {
-                Some(&id) => id,
-                None => {
-                    let p = usize::try_from(corner).ok().and_then(|i| piece.v.get(i * 3..i * 3 + 3)).ok_or("a face uses a vertex that does not exist")?;
-                    // Millimetres with z up → metres with y up.
-                    let id = mesh.vertex([p[0] / 1000.0, p[2] / 1000.0, -p[1] / 1000.0], c);
-                    shared.insert((corner, colour), id);
-                    id
-                }
-            };
-            ids.push(id);
-        }
+        let rgb = if colour < 0 { KIT_GLASS } else { kit_colour(colour).ok_or_else(|| format!("no colour {colour}"))? };
+        // Millimetres with z up → metres with y up.
+        let points = corners
+            .iter()
+            .map(|&corner| {
+                let p = usize::try_from(corner).ok().and_then(|i| piece.v.get(i * 3..i * 3 + 3)).ok_or("a face uses a vertex that does not exist")?;
+                Ok([p[0] / 1000.0, p[2] / 1000.0, -p[1] / 1000.0])
+            })
+            .collect::<Result<Vec<[f64; 3]>, &str>>()?;
+        let size = [0, 1, 2].map(|k| {
+            let (lo, hi) = points.iter().fold((f64::MAX, f64::MIN), |(a, b), p| (a.min(p[k]), b.max(p[k])));
+            hi - lo
+        });
+        let c = Paint::new(rgb, kit_finish(colour)).vertex(size);
+        let ids: Vec<u32> = corners.iter().zip(&points).map(|(&corner, &p)| *shared.entry((corner, c)).or_insert_with(|| mesh.vertex(p, c))).collect();
         mesh.fan(&ids);
     }
     Ok(mesh)
@@ -290,6 +344,8 @@ fn kit_mesh(piece: &Piece, role: Role) -> Result<Mesh, String> {
 #[cfg(test)]
 pub mod tests {
     use super::*;
+
+    const WHITE: Paint = Paint::new([255; 3], Finish::Plaster);
 
     /// Six times the volume inside a mesh; positive when faces point outwards.
     pub fn signed_volume(m: &Mesh) -> f64 {
@@ -305,24 +361,32 @@ pub mod tests {
     #[test]
     fn faces_point_outwards() {
         let mut m = Mesh::new(Role::Solid);
-        m.cuboid([1.0, 0.0, 2.0], [3.0, 1.0, 5.0], [0; 3]);
+        m.cuboid([1.0, 0.0, 2.0], [3.0, 1.0, 5.0], WHITE);
         assert!((signed_volume(&m) / 6.0 - 6.0).abs() < 1e-9);
         let mut m = Mesh::new(Role::Solid);
-        m.cone([0.0, 0.0], [0.0, 1.0], 1.0, 1.0, 4, [0; 3]);
+        m.cone([0.0, 0.0], [0.0, 1.0], 1.0, 1.0, 4, WHITE);
         assert!((signed_volume(&m) / 6.0 - 2.0).abs() < 1e-9);
     }
 
     #[test]
     fn empty_boxes_are_skipped() {
         let mut m = Mesh::new(Role::Solid);
-        m.cuboid([0.0; 3], [1.0, 0.0, 1.0], [0; 3]);
+        m.cuboid([0.0; 3], [1.0, 0.0, 1.0], WHITE);
         assert!(m.is_empty());
+    }
+
+    #[test]
+    fn grain_runs_along_the_longest_side() {
+        let alpha = |size, finish| Paint::new([0; 3], finish).vertex(size)[3];
+        assert_eq!(alpha([1.0, 3.0, 2.0], Finish::Wood), 255 - 10);
+        assert_eq!(alpha([1.0, 2.0, 3.0], Finish::Wood), 255 - 11);
+        assert_eq!(alpha([1.0, 3.0, 2.0], Finish::Plaster), 255);
     }
 
     #[test]
     fn file_layout() {
         let mut m = Mesh::new(Role::Glass);
-        m.cuboid([0.0; 3], [2.0, 1.0, 1.0], [255; 3]);
+        m.cuboid([0.0; 3], [2.0, 1.0, 1.0], WHITE);
         let model = Model { meshes: vec![m], instances: vec![Instance { mesh: 0, at: [1.0, 2.0, 3.0], turn: 0.0, apart: [0.0; 3] }] };
         let b = model.to_bytes().unwrap();
         assert_eq!(&b[..4], b"KAK1");
