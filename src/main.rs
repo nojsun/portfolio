@@ -2,7 +2,9 @@
 //!
 //! - `content/site.toml` and `content/projects.toml` → `dist/index.html` (the
 //!   drawing index) and `dist/work/<slug>/index.html` (one sheet per project),
-//!   in Spanish; the same in English under `dist/en/` and Korean under `dist/ko/`;
+//!   in Spanish; the same in English under `dist/en/`;
+//! - `content/models/` and `content/plans/` → `dist/models/<slug>.bin`, the 3D
+//!   models that `static/viewer.js` shows with three.js;
 //! - everything in `static/` is copied into `dist/` as-is.
 //!
 //! `cargo run` builds the public site (drafts left out).
@@ -12,6 +14,7 @@
 //! GitHub Pages' `/portfolio/` alike.
 
 mod floorplan;
+mod model;
 mod plate;
 
 use serde::Deserialize;
@@ -29,22 +32,20 @@ type Res<T> = Result<T, Box<dyn std::error::Error>>;
 // -------------------------------------------------------------- languages ---
 
 /// The site is built once per language: Spanish at the root, English under
-/// `en/`, Korean under `ko/`.
+/// `en/`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Lang {
     Es,
     En,
-    Ko,
 }
 
 impl Lang {
-    const ALL: [Lang; 3] = [Lang::Es, Lang::En, Lang::Ko];
+    const ALL: [Lang; 2] = [Lang::Es, Lang::En];
 
     fn code(self) -> &'static str {
         match self {
             Lang::Es => "es",
             Lang::En => "en",
-            Lang::Ko => "ko",
         }
     }
 
@@ -53,7 +54,6 @@ impl Lang {
         match self {
             Lang::Es => "",
             Lang::En => "en/",
-            Lang::Ko => "ko/",
         }
     }
 
@@ -62,7 +62,6 @@ impl Lang {
         match self {
             Lang::Es => "Español",
             Lang::En => "English",
-            Lang::Ko => "한국어",
         }
     }
 
@@ -70,7 +69,6 @@ impl Lang {
         match self {
             Lang::Es => &UI_ES,
             Lang::En => &UI_EN,
-            Lang::Ko => &UI_KO,
         }
     }
 }
@@ -103,10 +101,16 @@ struct Ui {
     schematic: &'static str,
     floor_plan: &'static str,
     language: &'static str,
+    model: &'static str,
+    cut: &'static str,
+    apart: &'static str,
+    apart_levels: &'static str,
+    turn: &'static str,
+    no_model: &'static str,
 }
 
 const UI_ES: Ui = Ui {
-    disciplines: ["Arquitectura", "Herramientas y software", "Arte y diseño"],
+    disciplines: ["Arquitectura", "Diseño", "Software"],
     index: "Índice",
     index_of_drawings: "Índice de planos",
     in_preparation: "En preparación",
@@ -132,10 +136,16 @@ const UI_ES: Ui = Ui {
     schematic: "Esquema",
     floor_plan: "Planta",
     language: "Idioma",
+    model: "Maqueta 3D",
+    cut: "Altura de corte",
+    apart: "Separar piezas",
+    apart_levels: "Separar niveles",
+    turn: "Arrastra para girar",
+    no_model: "Este navegador no pudo abrir la maqueta 3D.",
 };
 
 const UI_EN: Ui = Ui {
-    disciplines: ["Architecture", "Tools & Software", "Arts & Design"],
+    disciplines: ["Architecture", "Design", "Software"],
     index: "Index",
     index_of_drawings: "Index of drawings",
     in_preparation: "In preparation",
@@ -161,39 +171,16 @@ const UI_EN: Ui = Ui {
     schematic: "Schematic",
     floor_plan: "Floor plan",
     language: "Language",
-};
-
-const UI_KO: Ui = Ui {
-    disciplines: ["건축", "도구와 소프트웨어", "예술과 디자인"],
-    index: "목차",
-    index_of_drawings: "도면 목록",
-    in_preparation: "준비 중",
-    sheet: "장",
-    sheets: "장",
-    notes: "노트",
-    drawn_by: "작성",
-    title: "제목",
-    sheet_no: "도면 번호",
-    scale: "축척",
-    date: "날짜",
-    based_in: "활동 지역",
-    write: "연락처",
-    elsewhere: "링크",
-    blueprint: "청사진",
-    draft: "초안",
-    discipline: "분야",
-    year: "연도",
-    kind: "유형",
-    links: "링크",
-    other_sheets: "다른 도면",
-    legend: "분야",
-    schematic: "개략도",
-    floor_plan: "평면도",
-    language: "언어",
+    model: "3D model",
+    cut: "Cut height",
+    apart: "Pull apart",
+    apart_levels: "Lift the floors",
+    turn: "Drag to turn",
+    no_model: "This browser could not open the 3D model.",
 };
 
 /// Text in content files: either one string for every language, or a table
-/// `{ es = "…", en = "…", ko = "…" }`. A missing language falls back to
+/// `{ es = "…", en = "…" }`. A missing language falls back to
 /// Spanish, then English.
 #[derive(Deserialize, Clone, Debug)]
 #[serde(untagged)]
@@ -250,6 +237,9 @@ struct Site {
     email: String,
     #[serde(default)]
     links: Vec<Link>,
+    /// Slug of the project whose 3D model stands on the index page.
+    #[serde(default)]
+    hero: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -262,18 +252,18 @@ struct Link {
 #[serde(rename_all = "lowercase")]
 enum Discipline {
     Architecture,
-    Tools,
-    Art,
+    Design,
+    Software,
 }
 
 impl Discipline {
-    const ALL: [Discipline; 3] = [Discipline::Architecture, Discipline::Tools, Discipline::Art];
+    const ALL: [Discipline; 3] = [Discipline::Architecture, Discipline::Design, Discipline::Software];
 
     fn letter(self) -> &'static str {
         match self {
             Discipline::Architecture => "A",
-            Discipline::Tools => "T",
-            Discipline::Art => "D",
+            Discipline::Design => "D",
+            Discipline::Software => "S",
         }
     }
 
@@ -284,8 +274,8 @@ impl Discipline {
     fn id(self) -> &'static str {
         match self {
             Discipline::Architecture => "architecture",
-            Discipline::Tools => "tools",
-            Discipline::Art => "art",
+            Discipline::Design => "design",
+            Discipline::Software => "software",
         }
     }
 }
@@ -301,6 +291,9 @@ struct Image {
     src: String,
     #[serde(default)]
     caption: Text,
+    /// Half the page wide, so two sit side by side.
+    #[serde(default)]
+    half: bool,
 }
 
 #[derive(Deserialize)]
@@ -322,6 +315,10 @@ struct Project {
     /// A drawing from `content/plans/<plan>.toml`.
     #[serde(default)]
     plan: Option<String>,
+    /// A 3D model from the kit of parts in `content/models/<model>/`. Projects
+    /// with a plan get a model of the plan instead.
+    #[serde(default)]
+    model: Option<String>,
     #[serde(default)]
     draft: bool,
 }
@@ -332,11 +329,49 @@ struct Projects {
     project: Vec<Project>,
 }
 
-/// A project placed in the drawing set, with its sheet number (A-01, T-02…).
+/// A project placed in the drawing set, with its sheet number (A-01, S-02…).
 struct Sheet<'a> {
     p: &'a Project,
     code: String,
     plan: Option<floorplan::Drawing>,
+    model: Option<&'a Model3d>,
+}
+
+/// A project's 3D model, ready to write to `dist/models/<slug>.bin`.
+struct Model3d {
+    bytes: Vec<u8>,
+    /// Attributes and controls that depend on where the model came from.
+    source: Source,
+}
+
+enum Source {
+    /// A kit of parts, which can be pulled apart.
+    Kit,
+    /// A floor plan, which can be cut; its levels lift if there are several.
+    Plan { top_floor: f64, lift: f64 },
+}
+
+/// Builds the 3D models of all the projects that have one, by slug.
+fn build_models(projects: &[Project]) -> Res<BTreeMap<String, Model3d>> {
+    let mut out = BTreeMap::new();
+    for p in projects {
+        for name in p.plan.iter().chain(&p.model) {
+            if !valid_slug(name) {
+                return Err(format!("project {:?}: {name:?} must use only a-z, 0-9 and -", p.slug).into());
+            }
+        }
+        let built = match (&p.plan, &p.model) {
+            (Some(_), Some(_)) => return Err(format!("project {:?}: use plan or model, not both", p.slug).into()),
+            (Some(plan), None) => {
+                let s = floorplan::solid::load(plan)?;
+                Model3d { bytes: s.model.to_bytes()?, source: Source::Plan { top_floor: s.top_floor, lift: s.lift } }
+            }
+            (None, Some(kit)) => Model3d { bytes: model::load_kit(kit)?.to_bytes()?, source: Source::Kit },
+            (None, None) => continue,
+        };
+        out.insert(p.slug.clone(), built);
+    }
+    Ok(out)
 }
 
 /// Where a page sits: its language, the way back to that language's index
@@ -401,7 +436,7 @@ fn sheets(projects: &[Project]) -> Vec<Sheet<'_>> {
     let mut out = Vec::new();
     for d in Discipline::ALL {
         for (i, p) in projects.iter().filter(|p| p.discipline == d).enumerate() {
-            out.push(Sheet { p, code: format!("{}-{:02}", d.letter(), i + 1), plan: None });
+            out.push(Sheet { p, code: format!("{}-{:02}", d.letter(), i + 1), plan: None, model: None });
         }
     }
     out
@@ -411,9 +446,6 @@ fn sheets(projects: &[Project]) -> Vec<Sheet<'_>> {
 fn attach_plans(all: &mut [Sheet], lang: Lang) -> Res<()> {
     for s in all.iter_mut() {
         if let Some(name) = &s.p.plan {
-            if !valid_slug(name) {
-                return Err(format!("project {:?}: plan {name:?} must use only a-z, 0-9 and -", s.p.slug).into());
-            }
             s.plan = Some(floorplan::load(name, &s.p.slug, lang.code())?);
         }
     }
@@ -466,6 +498,37 @@ fn figure(s: &Sheet, assets: &str) -> String {
     }
 }
 
+/// The 3D viewer of a sheet: the poster (the project's first image, if it has
+/// one) until `viewer.js` replaces it with the model, and the controls.
+fn viewer(s: &Sheet, m: &Model3d, assets: &str, lang: Lang, hero: bool) -> String {
+    let ui = lang.ui();
+    let (attrs, sliders) = match m.source {
+        Source::Kit => (String::new(), slider("apart", ui.apart)),
+        Source::Plan { top_floor, lift } => (
+            format!(r#" data-top="{top_floor}" data-storey="{}""#, floorplan::solid::CLEAR),
+            slider("cut", ui.cut) + &if lift > 0.0 { slider("apart", ui.apart_levels) } else { String::new() },
+        ),
+    };
+    let poster = match s.p.images.first() {
+        Some(img) => format!(r#"<img src="{assets}{}" alt="">"#, esc(&img.src)),
+        None => String::new(),
+    };
+    let bar = if hero { String::new() } else { format!(r#"<div class="model-bar mono">{sliders}<span class="hint">{}</span></div>"#, ui.turn) };
+    format!(
+        r#"<div class="model"{} data-src="{assets}models/{}.bin"{attrs} data-label="{}: {}" data-error="{}">{poster}</div>{bar}"#,
+        if hero { " data-hero" } else { "" },
+        s.p.slug,
+        ui.model,
+        esc(s.p.title.get(lang)),
+        ui.no_model,
+    )
+}
+
+/// Hidden until the model it controls has loaded.
+fn slider(name: &str, label: &str) -> String {
+    format!(r#"<label hidden>{label} <input type="range" name="{name}" min="0" max="100" value="0"></label>"#)
+}
+
 /// The page frame shared by every sheet: head, top bar, title block.
 #[allow(clippy::too_many_arguments)]
 fn page(site: &Site, here: &Here, title: &str, description: &str, sheet_code: &str, sheet_title: &str, main: &str) -> String {
@@ -494,7 +557,6 @@ fn page(site: &Site, here: &Here, title: &str, description: &str, sheet_code: &s
         .map(|l| format!(r#"<link rel="alternate" hreflang="{}" href="{assets}{}{}">"#, l.code(), l.prefix(), here.path))
         .collect::<Vec<_>>()
         .join("\n  ");
-    let korean = if lang == Lang::Ko { "&family=Noto+Sans+KR:wght@300;400;500" } else { "" };
     format!(
         r##"<!doctype html>
 <html lang="{code}">
@@ -507,9 +569,9 @@ fn page(site: &Site, here: &Here, title: &str, description: &str, sheet_code: &s
   <script>try {{ if (localStorage.getItem("theme") === "blueprint") document.documentElement.dataset.theme = "blueprint"; }} catch (e) {{}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500{korean}&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500&display=swap">
   <link rel="stylesheet" href="{assets}style.css">
-  <script src="{assets}main.js" defer></script>
+  <script src="{assets}main.js" defer></script>{viewer}
 </head>
 <body>
   <header class="bar">
@@ -538,6 +600,7 @@ fn page(site: &Site, here: &Here, title: &str, description: &str, sheet_code: &s
 </html>
 "##,
         code = lang.code(),
+        viewer = if main.contains(r#"<div class="model""#) { format!("\n  <script type=\"module\" src=\"{assets}viewer.js\"></script>") } else { String::new() },
         title = esc(title),
         description = esc(description),
         home_link = if home.is_empty() { "./" } else { home },
@@ -571,10 +634,26 @@ fn render_index(site: &Site, all: &[Sheet], lang: Lang) -> String {
             )
         })
         .collect();
+    let hero = site
+        .hero
+        .as_ref()
+        .and_then(|slug| all.iter().find(|s| s.p.slug == *slug))
+        .and_then(|s| Some((s, s.model?)))
+        .map(|(s, m)| {
+            format!(
+                r#"<figure class="hero-model">{}<figcaption class="mono"><a href="work/{}/">{} {} →</a></figcaption></figure>"#,
+                viewer(s, m, here.assets, lang, true),
+                s.p.slug,
+                s.code,
+                esc(s.p.title.get(lang))
+            )
+        })
+        .unwrap_or_default();
     main.push_str(&format!(
         r#"    <section class="cover">
       <p class="label mono">00 — {index} · {role}</p>
       <h1 class="statement">{statement}</h1>
+      {hero}
       <nav class="legend" aria-label="{legend_label}">{legend}</nav>
     </section>
 "#,
@@ -597,11 +676,12 @@ fn render_index(site: &Site, all: &[Sheet], lang: Lang) -> String {
                 .map(|s| {
                     let draft = if s.p.draft { format!(r#" <span class="draft mono">{}</span>"#, ui.draft) } else { String::new() };
                     format!(
-                        r#"<li><a class="row" href="work/{slug}/"><span class="code mono">{code}</span><span class="title">{title}{draft}</span><span class="kind">{kind}</span><span class="year mono">{year}</span></a><template class="preview">{fig}</template></li>"#,
+                        r#"<li><a class="row" href="work/{slug}/"><span class="code mono">{code}</span><span class="title">{title}{draft}</span><span class="kind">{kind}{three}</span><span class="year mono">{year}</span></a><template class="preview">{fig}</template></li>"#,
                         slug = s.p.slug,
                         code = s.code,
                         title = esc(s.p.title.get(lang)),
                         kind = esc(s.p.kind.get(lang)),
+                        three = if s.model.is_some() { r#" <span class="three mono">3D</span>"# } else { "" },
                         year = esc(&s.p.year),
                         fig = figure(s, here.assets),
                     )
@@ -699,29 +779,32 @@ fn render_sheet(site: &Site, all: &[Sheet], i: usize, lang: Lang) -> String {
         facts.push_str(&format!("<dt>{}</dt><dd>{links}</dd>", ui.links));
     }
 
-    let plates: String = if let Some(plan) = &s.plan {
-        format!(
-            r#"<figure class="fig plan-fig">{}<figcaption class="mono">Fig. 1 — {}</figcaption></figure>{}"#,
-            plan.svg, ui.floor_plan, plan.schedule
-        )
-    } else if p.images.is_empty() {
-        format!(r#"<figure class="fig schematic">{}<figcaption class="mono">Fig. 1 — {}</figcaption></figure>"#, figure(s, assets), ui.schematic)
-    } else {
-        p.images
-            .iter()
-            .enumerate()
-            .map(|(n, img)| {
-                let caption = img.caption.get(lang);
-                let cap = if caption.is_empty() { String::new() } else { format!(" — {}", esc(caption)) };
-                format!(
-                    r#"<figure class="fig"><img src="{assets}{}" alt="{}" loading="lazy"><figcaption class="mono">Fig. {}{cap}</figcaption></figure>"#,
-                    esc(&img.src),
-                    esc(caption),
-                    n + 1
-                )
-            })
-            .collect()
+    // Every figure of the sheet, numbered in order.
+    let mut plates = String::new();
+    let mut n = 0;
+    let mut fig = |class: &str, inner: &str, caption: &str| {
+        n += 1;
+        let dash = if caption.is_empty() { "" } else { " — " };
+        plates.push_str(&format!(r#"<figure class="fig {class}">{inner}<figcaption class="mono">Fig. {n}{dash}{caption}</figcaption></figure>"#));
     };
+    if let Some(m) = s.model {
+        fig("model-fig", &viewer(s, m, assets, lang, false), ui.model);
+    }
+    if let Some(plan) = &s.plan {
+        fig("plan-fig", &plan.svg, ui.floor_plan);
+    }
+    // With a model, the first image is only its poster.
+    for img in p.images.iter().skip(usize::from(s.model.is_some())) {
+        let caption = esc(img.caption.get(lang));
+        let class = if img.half { "half" } else { "" };
+        fig(class, &format!(r#"<img src="{assets}{}" alt="{caption}" loading="lazy">"#, esc(&img.src)), &caption);
+    }
+    if s.model.is_none() && s.plan.is_none() && p.images.is_empty() {
+        fig("schematic", &figure(s, assets), ui.schematic);
+    }
+    if let Some(plan) = &s.plan {
+        plates.push_str(&plan.schedule);
+    }
 
     let link_to = |j: usize, rel: &str| {
         let t = &all[j];
@@ -793,10 +876,18 @@ fn build(include_drafts: bool) -> Res<()> {
         fs::remove_dir_all(dist)?;
     }
     copy_dir(Path::new("static"), dist)?;
+    let models = build_models(&projects.project)?;
+    fs::create_dir_all(dist.join("models"))?;
+    for (slug, m) in &models {
+        fs::write(dist.join("models").join(format!("{slug}.bin")), &m.bytes)?;
+    }
     let mut count = 0;
     for lang in Lang::ALL {
         let mut all = sheets(&projects.project);
         attach_plans(&mut all, lang)?;
+        for s in &mut all {
+            s.model = models.get(&s.p.slug);
+        }
         let root = dist.join(lang.prefix());
         fs::create_dir_all(&root)?;
         fs::write(root.join("index.html"), render_index(&site, &all, lang))?;
@@ -906,6 +997,7 @@ mod tests {
             links: vec![],
             images: vec![],
             plan: None,
+            model: None,
             draft,
         }
     }
@@ -931,15 +1023,15 @@ mod tests {
     #[test]
     fn sheets_are_numbered_per_discipline_in_order() {
         use Discipline::*;
-        let ps = vec![project("t1", Tools, false), project("a1", Architecture, false), project("t2", Tools, false), project("d1", Art, false)];
+        let ps = vec![project("s1", Software, false), project("a1", Architecture, false), project("s2", Software, false), project("d1", Design, false)];
         let codes: Vec<_> = sheets(&ps).iter().map(|s| (s.code.clone(), s.p.slug.clone())).collect();
-        let want = [("A-01", "a1"), ("T-01", "t1"), ("T-02", "t2"), ("D-01", "d1")];
+        let want = [("A-01", "a1"), ("D-01", "d1"), ("S-01", "s1"), ("S-02", "s2")];
         assert_eq!(codes, want.map(|(c, s)| (c.to_string(), s.to_string())));
     }
 
     #[test]
     fn duplicate_slugs_are_rejected() {
-        let ps = vec![project("x", Discipline::Art, false), project("x", Discipline::Tools, false)];
+        let ps = vec![project("x", Discipline::Design, false), project("x", Discipline::Software, false)];
         assert!(validate(&ps).is_err());
     }
 
@@ -953,15 +1045,21 @@ mod tests {
         let site: Site = read_toml("content/site.toml").unwrap();
         let projects: Projects = read_toml("content/projects.toml").unwrap();
         validate(&projects.project).unwrap();
+        let models = build_models(&projects.project).unwrap();
         for lang in Lang::ALL {
             let mut all = sheets(&projects.project);
             attach_plans(&mut all, lang).unwrap();
+            for s in &mut all {
+                s.model = models.get(&s.p.slug);
+                assert_eq!(s.model.is_some(), s.p.plan.is_some() || s.p.model.is_some());
+            }
             let index = render_index(&site, &all, lang);
             assert!(index.contains(&format!(r#"<html lang="{}">"#, lang.code())));
             for (i, s) in all.iter().enumerate() {
                 assert!(index.contains(&format!(r#"href="work/{}/""#, s.p.slug)));
                 let page = render_sheet(&site, &all, i, lang);
                 assert!(page.contains(&s.code));
+                assert_eq!(page.contains("viewer.js"), s.model.is_some());
             }
         }
     }
@@ -985,21 +1083,21 @@ mod tests {
 
     #[test]
     fn text_falls_back_to_spanish() {
-        let t: Text = toml::from_str::<BTreeMap<String, Text>>(r#"t = { es = "Hola", en = "Hello" }"#).unwrap().remove("t").unwrap();
-        assert_eq!(t.get(Lang::En), "Hello");
-        assert_eq!(t.get(Lang::Ko), "Hola");
-        assert_eq!(t.missing(), ["ko"]);
-        assert_eq!(Text::from("Rust").get(Lang::Ko), "Rust");
+        let t: Text = toml::from_str::<BTreeMap<String, Text>>(r#"t = { es = "Hola" }"#).unwrap().remove("t").unwrap();
+        assert_eq!(t.get(Lang::Es), "Hola");
+        assert_eq!(t.get(Lang::En), "Hola");
+        assert_eq!(t.missing(), ["en"]);
+        assert_eq!(Text::from("Rust").get(Lang::En), "Rust");
     }
 
     #[test]
     fn language_switch_links_the_same_page() {
         let site: Site = read_toml("content/site.toml").unwrap();
-        let ps = vec![project("t1", Discipline::Tools, false)];
+        let ps = vec![project("t1", Discipline::Software, false)];
         let all = sheets(&ps);
         let en = render_sheet(&site, &all, 0, Lang::En);
         assert!(en.contains(r#"href="../../../work/t1/" hreflang="es""#));
-        assert!(en.contains(r#"href="../../../ko/work/t1/" hreflang="ko""#));
+        assert!(en.contains(r#"href="../../../en/work/t1/" hreflang="en""#));
         assert!(en.contains(r#"href="../../../style.css""#));
         let es = render_index(&site, &all, Lang::Es);
         assert!(es.contains(r#"href="en/" hreflang="en""#));
@@ -1009,7 +1107,7 @@ mod tests {
     #[test]
     fn empty_discipline_says_in_preparation() {
         let site: Site = read_toml("content/site.toml").unwrap();
-        let ps = vec![project("t1", Discipline::Tools, false)];
+        let ps = vec![project("t1", Discipline::Software, false)];
         let html = render_index(&site, &sheets(&ps), Lang::En);
         assert!(html.contains("A-00"));
         assert!(html.contains("D-00"));
