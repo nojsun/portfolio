@@ -35,6 +35,8 @@ nav a,.head p a{display:inline-flex;align-items:center;min-height:44px}
 .stage:active{cursor:grabbing}
 .hero h1{position:absolute;left:var(--side);bottom:clamp(76px,12vh,120px);font-size:clamp(46px,8.4vw,124px);line-height:.95;pointer-events:none}
 .hint{position:absolute;left:var(--side);bottom:26px;pointer-events:none}
+.invite{position:absolute;left:67%;bottom:22px;translate:-50% 0;padding:.35em 1.1em;border:1px solid var(--red);border-radius:2em;background:var(--paper);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .6s}
+.ready:not(.moved) .invite{opacity:1}
 .touch{display:none}
 @media(hover:none),(pointer:coarse){.mouse{display:none}.touch{display:inline}}
 
@@ -126,6 +128,7 @@ footer nav{margin-left:auto}
   .hero{height:min(100svh,780px)}
   .hero .stage+h1{bottom:auto;top:112px}
   .hint{bottom:18px}
+  .invite{left:50%;bottom:96px}
   .head{padding-top:132px}
   .model{height:min(58svh,470px);min-height:350px}
   .tools p{width:100%;margin:0;order:-1}

@@ -410,14 +410,15 @@ fn home(f: &Frame, all: &[Project], drawn: &BTreeMap<&str, Sheets>) -> String {
     let l = f.lang;
     let name = esc(&f.site.name).replacen(' ', "<br>", 1);
     let mut b = format!(
-        r#"<section class="hero">{}<h1>{name}</h1><p class="hint"><span class="mouse">{}</span><span class="touch">{}</span></p></section>"#,
+        r#"<section class="hero">{}<h1>{name}</h1><p class="invite"><span class="mouse">{}</span><span class="touch">{}</span></p><p class="hint mouse">{}</p></section>"#,
         f.stage(
             "models/cover.bin",
             &f.site.cover_label.get(l),
             r#"data-scene="hero""#
         ),
-        l.pick("Mueve el ratón para pintar. Arrastra para girar.", "Move the mouse to paint. Drag to turn."),
-        l.pick("Arrastra para girar.", "Drag to turn."),
+        l.pick("Haz clic en el modelo para moverlo", "Click model to move around"),
+        l.pick("Toca el modelo para moverlo", "Tap model to move around"),
+        l.pick("Mueve el ratón para pintar.", "Move the mouse to paint."),
     );
     for &s in f.sections {
         let _ = write!(b, r#"<section class="band" id="{}"><h2>{}</h2>"#, s.id(), s.name(l));
