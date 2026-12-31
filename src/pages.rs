@@ -581,7 +581,7 @@ mod tests {
             }
         }
         assert!(seen > 40);
-        for p in ["design/epigraphy/index.html", "en/design/epigraphy/index.html", "architecture/casa-benavidez/index.html"] {
+        for p in ["design/epigraphy/index.html", "en/design/epigraphy/index.html", "architecture/sak-najil/index.html"] {
             assert!(made.contains_key(p), "{p}");
         }
     }

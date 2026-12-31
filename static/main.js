@@ -21,6 +21,26 @@ for (const a of document.querySelectorAll(".video")) a.addEventListener("click",
   box.append(frame); a.replaceWith(box); frame.focus();
 });
 
+// The works are hard to copy. A page cannot forbid screenshots, but it can
+// blur its pictures when a screenshot tool takes over or its keys are pressed.
+// Phones tell a page nothing, so there only saving a picture is stopped.
+{
+  const veil = (on) => document.documentElement.classList.toggle("veiled", on);
+  let lift = 0;
+  const cover = (time) => { veil(true); clearTimeout(lift); lift = setTimeout(() => veil(!document.hasFocus()), time); };
+  addEventListener("blur", () => {
+    veil(true); clearTimeout(lift);
+    setTimeout(() => { if (document.activeElement?.tagName === "IFRAME") veil(false); }); // the video took the keyboard
+  });
+  addEventListener("focus", () => { clearTimeout(lift); lift = setTimeout(() => veil(false), 250); });
+  addEventListener("keydown", (e) => { if (e.key === "PrintScreen" || e.metaKey && e.shiftKey) cover(6000); });
+  addEventListener("keyup", (e) => {
+    if (e.key !== "PrintScreen") return; // it is only told once the picture is taken
+    cover(2000); navigator.clipboard?.writeText("").catch(() => {});
+  });
+  for (const n of ["contextmenu", "dragstart"]) addEventListener(n, (e) => { if (e.target.closest?.("img, svg, canvas, .sheet")) e.preventDefault(); });
+}
+
 // The mouse is a wet brush: it leaves a pale trail that spreads and dries.
 if (matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const c = document.createElement("canvas"), g = c.getContext("2d"), LIFE = 1500, SCALE = .5;
