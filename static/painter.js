@@ -11,7 +11,7 @@ import * as T from "./vendor/three.js";
 const PAINTS = [
   ["wash", .82], ["wash", .12], ["red", .04], ["water", 0], ["water", 0, .72], ["wash", .72],
   ["wash", .5], ["ink", .8], ["water", .35], ["wash", .94],
-  ["red", .34, .62], ["red", .3], ["ink", .22],
+  ["red", .34, .62], ["red", .3], ["ink", .22], ["water", 0, .8],
 ];
 
 const SCREEN = `void main() { gl_Position = vec4(position.xy, 0., 1.); }`;
@@ -120,6 +120,17 @@ function geometry(buffer, colours) {
   }
   g.setAttribute("paint", new T.BufferAttribute(colour, 4));
   g.scale = scale;
+  // Plants get geometries of their own, over the same corners: they are never cut, and grass is never inked.
+  const LEAF = 4, GRASS = 13, parts = [[], [], []];
+  for (let i = 0; i < indices; i += 3) {
+    const name = raw[g.index.array[i] * 12 + 6];
+    parts[name === LEAF ? 1 : name === GRASS ? 2 : 0].push(...g.index.array.subarray(i, i + 3));
+  }
+  [g.house, g.trees, g.grass] = parts.map((list) => {
+    const part = new T.BufferGeometry();
+    Object.assign(part.attributes, g.attributes);
+    return part.setIndex(new T.BufferAttribute(new wide(list), 1));
+  });
   return g;
 }
 
@@ -145,8 +156,7 @@ export async function stage(canvas) {
   // red like the walls of a plan, or in blush for loose things.
   const plane = new T.Plane(new T.Vector3(0, -1, 0), 1e4), clip = slider ? [plane] : [];
   const cutY = { value: 1e4 };
-  const paint = new T.MeshLambertMaterial({ side: T.DoubleSide, clippingPlanes: clip, clipShadows: true });
-  paint.onBeforeCompile = (s) => {
+  const pigment = (s) => {
     s.uniforms.poche = { value: new T.Vector3(...colours.red) };
     s.uniforms.light = { value: new T.Vector3(...colours.wash) };
     s.vertexShader = "attribute vec4 paint; varying vec4 vPaint;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvPaint = vec4(paint.rgb / 255., paint.a);");
@@ -154,8 +164,9 @@ export async function stage(canvas) {
       .replace("#include <color_fragment>", "diffuseColor.rgb = vPaint.rgb;")
       .replace("#include <opaque_fragment>", "if (!gl_FrontFacing) outgoingLight = vPaint.a > .5 ? light : poche;\n#include <opaque_fragment>");
   };
-  const outline = new T.ShaderMaterial({
-    side: T.DoubleSide, clipping: true, clippingPlanes: clip, uniforms: { cutY },
+  const paint = (planes) => Object.assign(new T.MeshLambertMaterial({ side: T.DoubleSide, clippingPlanes: planes, clipShadows: true }), { onBeforeCompile: pigment });
+  const outline = (planes) => new T.ShaderMaterial({
+    side: T.DoubleSide, clipping: true, clippingPlanes: planes, uniforms: { cutY },
     vertexShader: `#include <clipping_planes_pars_vertex>
 varying vec3 n; varying vec3 w; varying float z;
 void main() { n = normalMatrix * normal; w = (modelMatrix * vec4(position, 1.)).xyz; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); z = -mvPosition.z; gl_Position = projectionMatrix * mvPosition;
@@ -170,10 +181,18 @@ void main() {
   else gl_FragColor = vec4((viewMatrix * vec4(0., 1., 0., 0.)).xyz, z * (cutY - cameraPosition.y) / (w.y - cameraPosition.y));
 }`,
   });
-  const scene = new T.Scene(), model = new T.Mesh(shape, paint);
-  model.scale.setScalar(shape.scale);
-  model.castShadow = model.receiveShadow = true;
-  scene.add(model, new T.HemisphereLight("#ffffff", "#e9e2ee", 2.1));
+  const scene = new T.Scene();
+  const parts = [[shape.house, clip], [shape.trees, []], [shape.grass, []]].map(([g, planes]) => {
+    const mesh = new T.Mesh(g, paint(planes));
+    mesh.looks = [mesh.material, g === shape.grass ? null : outline(planes)];
+    if (g === shape.grass) mesh.material.side = T.FrontSide; // its blades have two sides already
+    mesh.scale.setScalar(shape.scale);
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    return mesh;
+  });
+  const wear = (look) => { for (const m of parts) if (m.visible = !!m.looks[look]) m.material = m.looks[look]; };
+  scene.add(...parts, new T.HemisphereLight("#ffffff", "#e9e2ee", 2.1));
   const sun = new T.DirectionalLight("#fff6ea", 2.1);
   sun.position.set(-14, 20, 15);
   sun.castShadow = true;
@@ -225,8 +244,8 @@ void main() {
     else u.disc.value.set(W * .5 + size * .2, Math.min((v.y * .5 + .5) * H + size * .14, H - size * .24), size * .22);
     v.set(0, -.3, 0).project(camera);
     u.floorY.value = (v.y * .5 + .5) * H + 10;
-    scene.overrideMaterial = null; renderer.setClearColor(0, 0); renderer.setRenderTarget(lit); renderer.render(scene, camera);
-    scene.overrideMaterial = outline; renderer.setClearColor(0, 1); renderer.setRenderTarget(edges); renderer.render(scene, camera);
+    wear(0); renderer.setClearColor(0, 0); renderer.setRenderTarget(lit); renderer.render(scene, camera);
+    wear(1); renderer.setClearColor(0, 1); renderer.setRenderTarget(edges); renderer.render(scene, camera);
     renderer.setRenderTarget(null); renderer.render(page, camera);
   }
   const draw = () => { queued ||= requestAnimationFrame(render); };

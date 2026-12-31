@@ -30,6 +30,8 @@ pub enum Paint {
     Wood,
     Tile,
     Ink,
+    /// Never outlined.
+    Grass,
 }
 
 pub type P3 = [f64; 3];

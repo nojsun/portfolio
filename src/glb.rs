@@ -169,6 +169,7 @@ pub fn import(bytes: &[u8]) -> Res<[Mesh; 2]> {
     for m in [&mut all, &mut outside] {
         m.settle();
         garden(m);
+        car(m, [-9.0, 5.2], 0.13);
     }
     Ok([all, outside])
 }
@@ -192,5 +193,86 @@ fn garden(m: &mut Mesh) {
     for (x, z, r) in [(x[0] + 1.9, 7.2, 1.0), (x[1] - 1.5, 9.2, 1.1), (x[1] - 1.8, -8.6, 1.4), (-9.5, -9.6, 1.5), (8.4, -9.6, 1.1), (1.2, 9.8, 0.8)] {
         m.cone([x, z], [ground, 1.7 * r + 0.6], [0.09 * r, 0.07 * r], 8, Paint::Leaf, true);
         m.ball([x, 2.4 * r + 0.6, z], [r, 1.15 * r, r], Paint::Leaf);
+    }
+    // The way in: to the garage, to the front door and to the gallery.
+    let ways = [[-12.3, -6.9, 8.0], [-6.5, -4.6, 6.8], [5.9, 7.4, 6.8]];
+    for [a, b, from] in ways {
+        m.cuboid([a, ground, from], [b, ground + 0.04, z[1]], Paint::Deck, true);
+    }
+    // Low, round plants against the walls.
+    for (x, z, r) in [(-2.9, 6.9, 0.42), (-2.0, 7.1, 0.3), (3.6, 7.0, 0.34), (4.5, 6.9, 0.46), (8.4, 8.7, 0.4), (12.9, 8.8, 0.46), (12.0, 8.9, 0.3), (-14.4, 6.6, 0.42), (-14.5, 5.7, 0.3), (-12.6, -5.9, 0.44), (-11.7, -6.0, 0.3), (14.6, -2.6, 0.42)] {
+        m.ball([x, ground + 0.6 * r, z], [r, 0.8 * r, r], Paint::Leaf);
+    }
+    // Grass in loose handfuls, wherever nothing else stands.
+    let built = [[-14.2, -5.6, -6.4, 8.4], [-6.7, -7.1, 5.6, 6.8], [5.3, -5.2, 7.7, 6.8], [7.4, -6.9, 14.3, 8.4], [-4.3, -9.3, 4.3, -6.5]];
+    let taken = |x: f64, z: f64| {
+        built.iter().any(|b| x > b[0] - 0.3 && z > b[1] - 0.3 && x < b[2] + 0.3 && z < b[3] + 0.3)
+            || ways.iter().any(|w| x > w[0] - 0.3 && x < w[1] + 0.3 && z > w[2])
+    };
+    // Steps of an irrational ratio spread evenly without a visible grid.
+    let step = |i: u32, by: f64| (f64::from(i) * by).fract();
+    for i in 1..=130 {
+        let (cx, cz) = (x[0] + 0.7 + step(i, 0.754_877) * (x[1] - x[0] - 1.4), z[0] + 0.7 + step(i, 0.569_84) * (z[1] - z[0] - 1.4));
+        for k in 0..1 + i % 3 {
+            let (x, z) = (cx + 0.55 * f64::from(k), cz + 0.35 * step(i + k, 0.618_034));
+            if !taken(x, z) && x < hi[0] + 3.0 {
+                tuft(m, [x, ground, z], 0.42 + 0.26 * step(i + k, 0.381_966), f64::from(i));
+            }
+        }
+    }
+}
+
+/// Five blades of grass that lean apart. They face up to be as
+/// bright as the ground, and each has two sides.
+fn tuft(m: &mut Mesh, [x, y, z]: P3, tall: f64, turn: f64) {
+    for k in 0..5 {
+        let (s, c) = (turn + f64::from(k) * 1.257).sin_cos();
+        let (w, lean) = (0.06, 0.5 * tall);
+        let h = if k % 2 == 0 { tall } else { tall * 0.7 };
+        let blade = [[x - s * w, y, z + c * w], [x + s * w, y, z - c * w], [x + c * lean, y + h, z + s * lean]];
+        let [a, b, c] = blade;
+        for side in [[a, b, c], [a, c, b]] {
+            m.triangle(side, [[0.0, 1.0, 0.0]; 3], Paint::Grass, true);
+        }
+    }
+}
+
+/// A block whose top and bottom differ: x, then z, from and to.
+fn taper(m: &mut Mesh, y: [f64; 2], low: [f64; 4], high: [f64; 4], paint: Paint) {
+    let v = |i: usize| {
+        let r = if i & 2 == 0 { low } else { high };
+        [r[i & 1], y[i >> 1 & 1], r[2 + (i >> 2)]]
+    };
+    for f in [[0, 4, 6, 2], [1, 3, 7, 5], [0, 1, 5, 4], [2, 6, 7, 3], [0, 2, 3, 1], [4, 5, 7, 6]] {
+        m.face(&f.map(v), paint, true);
+    }
+}
+
+/// A small car, facing the street, so the garage is not empty. It stays lower
+/// than the lowest cut.
+fn car(m: &mut Mesh, [x, z]: [f64; 2], y: f64) {
+    let at = |w: f64, back: f64, front: f64| [x - w, x + w, z + back, z + front];
+    taper(m, [y + 0.2, y + 0.5], at(0.8, -1.9, 1.95), at(0.84, -1.95, 2.0), Paint::Water);
+    taper(m, [y + 0.5, y + 0.76], at(0.84, -1.95, 2.0), at(0.76, -1.8, 1.75), Paint::Water);
+    taper(m, [y + 0.76, y + 1.17], at(0.72, -1.65, 0.85), at(0.58, -1.25, 0.2), Paint::Glass);
+    taper(m, [y + 1.17, y + 1.23], at(0.62, -1.3, 0.26), at(0.57, -1.22, 0.18), Paint::White);
+    taper(m, [y + 0.24, y + 0.34], at(0.78, 1.9, 2.05), at(0.78, 1.9, 2.05), Paint::White);
+    for side in [-1.0, 1.0] {
+        let light = [x + side * 0.6 - 0.12, x + side * 0.6 + 0.12, z + 1.8, z + 2.02];
+        taper(m, [y + 0.46, y + 0.62], light, light, Paint::White);
+        for along in [-1.2, 1.25] {
+            let rim = |out: f64| -> Vec<P3> {
+                (0..14).map(|i| {
+                    let (s, c) = (f64::from(i) / 14.0 * std::f64::consts::TAU).sin_cos();
+                    [x + side * out, y + 0.3 + 0.3 * s, z + along - side * 0.3 * c]
+                }).collect()
+            };
+            let (inner, outer) = (rim(0.66), rim(0.88));
+            m.face(&outer, Paint::Ink, true);
+            for i in 0..14 {
+                let j = (i + 1) % 14;
+                m.face(&[inner[i], inner[j], outer[j], outer[i]], Paint::Ink, true);
+            }
+        }
     }
 }
