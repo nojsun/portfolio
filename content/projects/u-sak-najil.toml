@@ -6,7 +6,7 @@ order = 1
 year = "2026"
 title = "U sak najil"
 kind = { es = "Casa modular de dos plantas", en = "Modular two-storey house" }
-summary = { es = "Una casa de ladrillo, estuco y madera para el clima cálido y húmedo de Paraguay.", en = "A house of brick, stucco and wood for the warm, humid climate of Paraguay." }
+summary = { es = "Una casa de ladrillo, estuco y madera para climas tropicales.", en = "A house of brick, stucco and wood for tropical climates." }
 cover = "images/u-sak-najil/south.webp"
 building = "u-sak-najil"
 lowest_cut = 1.4

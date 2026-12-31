@@ -269,16 +269,30 @@ void main() {
 
   // ── Hands ────────────────────────────────────────────────────────────────
   const move = (a, b) => { turn += a; tilt = Math.min(1.35, Math.max(.05, tilt + b)); draw(); };
-  let held = null;
-  canvas.addEventListener("pointerdown", (e) => { held = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+  let held = null, still = false;
+  // The cover invites people to move the model. The invitation leaves once they do.
+  const moved = () => canvas.parentElement.classList.add("moved");
+  const nudge = () => { // a click alone turns it a little
+    const t0 = performance.now();
+    let gone = 0;
+    const step = (now) => {
+      const t = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : Math.min(1, Math.max(0, now - t0) / 900), at = .8 * t * t * (3 - 2 * t);
+      move(at - gone, 0); gone = at;
+      if (t < 1 && !held) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  canvas.addEventListener("pointerdown", (e) => { held = [e.clientX, e.clientY]; still = true; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove", (e) => {
-    if (!held) return;
+    if (!held || still && Math.hypot(e.clientX - held[0], e.clientY - held[1]) < 5) return;
+    still = false; moved();
     move((held[0] - e.clientX) * .006, (e.clientY - held[1]) * .004); held = [e.clientX, e.clientY];
   });
-  for (const n of ["pointerup", "pointercancel"]) canvas.addEventListener(n, () => { held = null; });
+  canvas.addEventListener("pointerup", () => { held = null; if (hero && still) { moved(); nudge(); } });
+  canvas.addEventListener("pointercancel", () => { held = null; });
   canvas.addEventListener("keydown", (e) => {
     const d = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, .06], ArrowDown: [0, -.06] }[e.key];
-    if (d) { e.preventDefault(); move(...d); }
+    if (d) { e.preventDefault(); moved(); move(...d); }
   });
 
   if (slider) {
@@ -303,6 +317,7 @@ void main() {
   };
   if (!calm) u.wet.value = 0;
   resize();
+  canvas.parentElement.classList.add("ready");
   new ResizeObserver(resize).observe(canvas);
   if (calm) return;
 
