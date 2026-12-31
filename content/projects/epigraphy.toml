@@ -1,0 +1,29 @@
+# Maya epigraphy, at /design/epigraphy/. To add a piece, put its picture in
+# static/images/epigraphy/ and add below:
+#
+#   [[pieces]]
+#   image = "images/epigraphy/file.webp"
+#   title = { es = "…", en = "…" }
+#   note = { es = "…", en = "…" }      # optional
+#   year = "2026"                       # optional
+
+section = "design"
+order = 1
+title = { es = "Epigrafía maya", en = "Maya epigraphy" }
+summary = { es = "Glifos mayas dibujados como marcas, títulos y carteles.", en = "Maya glyphs drawn as marks, titles and posters." }
+
+[[pieces]]
+image = "images/epigraphy/u-kiinil.webp"
+title = "U k'iinil"
+
+[[pieces]]
+image = "images/epigraphy/x-keel.webp"
+title = "X-keel"
+
+[[pieces]]
+image = "images/epigraphy/aj-suon.webp"
+title = "Aj Suon"
+
+[[pieces]]
+image = "images/epigraphy/frieren.webp"
+title = "Frieren"

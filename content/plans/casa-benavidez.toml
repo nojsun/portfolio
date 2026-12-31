@@ -1,0 +1,139 @@
+# Casa Benavídez, 6 m deep version: the newest sheet of Studio K'ak's set.
+# See README.md for the format. Never add the street, the lot or its measures.
+
+wall = 300
+partition = 150
+north = 225          # degrees clockwise from the top of the sheet
+section = 4400       # section A–A runs along this y, looking up the sheet
+garden = [-3200, -2800, 27800, 8600]
+deck = [19500, -1000, 23500, 7000]
+pool = [20000, -600, 23000, 6600]
+trees = [[-1200, 6800, 1000], [26100, 6600, 1000], [26000, -600, 1100], [3500, -1100, 800], [11500, -1100, 800]]
+people = [[5900, 7600], [18900, 3000]]
+
+[[level]]
+name = "Ground floor"
+outline = [[0, 0], [18000, 0], [18000, 6000], [0, 6000]]
+xdims = [0, 3000, 6000, 8000, 10200, 16000, 18000]
+ydims = [0, 1700, 2900, 6000]
+partitions = [
+  [0, 1700, 6000, 1700],
+  [0, 2900, 6000, 2900],
+  [2100, 0, 2100, 1700],
+  [4100, 0, 4100, 1700],
+  [3000, 2900, 3000, 6000],
+  [6000, 0, 6000, 6000],
+  [8000, 0, 8000, 2900],
+  [8000, 2900, 10200, 2900],
+  [10200, 0, 10200, 2900],
+  [16000, 0, 16000, 2000],
+  [16000, 2000, 18000, 2000],
+]
+doors = [
+  { at = [6500, 6000], w = 1000, run = "E", swing = "N" },
+  { at = [6000, 1500], w = 1000, run = "N", swing = "W" },
+  { at = [900, 2900], w = 800, run = "E", swing = "S" },
+  { at = [4100, 2900], w = 800, run = "E", swing = "S" },
+  { at = [500, 1700], w = 800, run = "E", swing = "N" },
+  { at = [2500, 1700], w = 800, run = "E", swing = "N" },
+  { at = [4500, 1700], w = 800, run = "E", swing = "N" },
+  { at = [16000, 1600], w = 800, run = "N", swing = "W" },
+  { at = [6000, 1800], w = 1000, run = "S", style = "opening" },
+  { at = [8000, 2900], w = 1100, run = "E", style = "opening" },
+]
+windows = [
+  { at = [400, 6000], w = 2200, run = "E" },
+  { at = [3400, 6000], w = 2200, run = "E" },
+  { at = [8400, 6000], w = 4700, run = "E" },
+  { at = [13900, 6000], w = 3700, run = "E" },
+  { at = [18000, 2400], w = 3200, run = "S" },
+  { at = [10400, 0], w = 2700, run = "E" },
+  { at = [13900, 0], w = 1700, run = "E" },
+  { at = [0, 3300], w = 2300, run = "S" },
+]
+stairs = [{ rect = [8075, 150, 2050, 2675], dir = "N", steps = 8, left = true, label = "Up" }]
+entries = [{ at = [7000, 6550], dir = "N" }]
+rooms = [
+  { name = "Living / Dining", rects = [[8000, 2900, 5500, 3100], [10200, 0, 3300, 6000]], at = [9500, 4300], area = 26.6 },
+  { name = "Kitchen", rects = [[13500, 2000, 4500, 4000], [13500, 0, 2500, 6000]], at = [14250, 5450], area = 23.0 },
+  { name = "Entrance", rect = [6000, 0, 2000, 6000], at = [7000, 3600] },
+  { name = "Study", rect = [3000, 2900, 3000, 3100], at = [4100, 4900] },
+  { name = "Guest bedroom", rect = [0, 2900, 3000, 3100], at = [1500, 5480] },
+  { name = "Bath 3", rect = [0, 0, 2100, 1700], floor = "tile" },
+  { name = "Laundry", rect = [2100, 0, 2000, 1700], floor = "tile" },
+  { name = "Storage", rect = [4100, 0, 1900, 1700] },
+  { name = "Larder", rect = [16000, 0, 2000, 2000] },
+  { name = "Corridor", rect = [0, 1700, 6000, 1200], style = "none" },
+  { name = "Pool", rect = [20000, -600, 3000, 7200], outdoor = true, floor = "water" },
+]
+furniture = [
+  { kind = "bed", rect = [60, 3650, 2000, 1600], side = "W" },
+  { kind = "desk", rect = [5300, 3700, 650, 1500], side = "E" },
+  { kind = "sofa", rect = [10750, 4650, 2200, 900], side = "S" },
+  { kind = "table", rect = [11350, 3600, 1000, 600], seats = 0 },
+  { kind = "table", rect = [10950, 1050, 1800, 900], seats = 3 },
+  { kind = "counter", rect = [17380, 2150, 600, 3700], side = "E" },
+  { kind = "sink", rect = [17430, 3050, 500, 700], side = "E" },
+  { kind = "hob", rect = [17450, 4400, 450, 600], side = "E" },
+  { kind = "counter", rect = [14990, 3000, 900, 2000], side = "W" },
+]
+
+[[level]]
+name = "Upper floor"
+outline = [[0, 0], [14100, 0], [14100, 6000], [0, 6000]]
+xdims = [0, 3000, 4800, 8000, 10200, 12500, 14100]
+ydims = [0, 1700, 2900, 6000]
+partitions = [
+  [0, 1700, 500, 1700],
+  [7500, 1700, 8000, 1700],
+  [0, 2900, 8000, 2900],
+  [3000, 2900, 3000, 6000],
+  [4800, 2900, 4800, 6000],
+  [8000, 0, 8000, 6000],
+  [8000, 2900, 9100, 2900],
+  [10200, 0, 10200, 6000],
+  [10200, 2400, 14100, 2400],
+  [12500, 0, 12500, 2400],
+]
+doors = [
+  { at = [900, 2900], w = 800, run = "E", swing = "S" },
+  { at = [3300, 2900], w = 800, run = "E", swing = "S" },
+  { at = [5300, 2900], w = 800, run = "E", swing = "S" },
+  { at = [10200, 5800], w = 800, run = "N", swing = "E" },
+  { at = [10700, 2400], w = 800, run = "E", swing = "N" },
+  { at = [12900, 2400], w = 800, run = "E", swing = "N" },
+  { at = [8000, 1800], w = 1000, run = "S", style = "opening" },
+]
+windows = [
+  { at = [400, 6000], w = 2200, run = "E" },
+  { at = [3300, 6000], w = 1200, run = "E" },
+  { at = [5200, 6000], w = 2400, run = "E" },
+  { at = [10600, 6000], w = 3100, run = "E" },
+  { at = [14100, 2800], w = 2800, run = "S" },
+  { at = [0, 3300], w = 2300, run = "S" },
+  { at = [10600, 0], w = 1500, run = "E" },
+]
+stairs = [{ rect = [8075, 150, 2050, 2675], dir = "N", steps = 8, left = true, label = "Dn" }]
+rooms = [
+  { name = "Main bedroom", rect = [10200, 2400, 3900, 3600], at = [12150, 5480] },
+  { name = "Bath 1", rect = [10200, 0, 2300, 2400], at = [11500, 1500], floor = "tile" },
+  { name = "Dressing", rect = [12500, 0, 1600, 2400] },
+  { name = "Bedroom 2", rect = [0, 2900, 3000, 3100], at = [1500, 5500] },
+  { name = "Bath 2", rect = [3000, 2900, 1800, 3100], at = [4050, 4400], floor = "tile" },
+  { name = "Bedroom 3", rect = [4800, 2900, 3200, 3100], at = [6400, 5500] },
+  { name = "Wardrobes", rect = [0, 0, 8000, 1700] },
+  { name = "Corridor", rect = [0, 1700, 8000, 1200], style = "none" },
+  { name = "Landing", rect = [8000, 2900, 2200, 3100] },
+  { name = "Terrace", rect = [14100, 0, 3900, 6000], outdoor = true, floor = "timber" },
+]
+furniture = [
+  { kind = "bed", rect = [60, 3980, 1950, 950], side = "W" },
+  { kind = "bed", rect = [5990, 3980, 1950, 950], side = "E" },
+  { kind = "bed", rect = [12040, 3400, 2000, 1600], side = "E" },
+  { kind = "shower", rect = [3850, 5050, 900, 900] },
+  { kind = "wc", rect = [3080, 3750, 600, 400], side = "W" },
+  { kind = "basin", rect = [3080, 4700, 450, 500], side = "W" },
+  { kind = "shower", rect = [11550, 160, 870, 790] },
+  { kind = "wc", rect = [10280, 1500, 600, 400], side = "W" },
+  { kind = "basin", rect = [10280, 450, 450, 500], side = "W" },
+]
