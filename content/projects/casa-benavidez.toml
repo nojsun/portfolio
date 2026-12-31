@@ -1,7 +1,7 @@
 # Never add the street, the lot or its measures: this repository is public.
 
 section = "architecture"
-order = 1
+order = 2
 year = "2026"
 title = "Casa Benavídez"
 kind = { es = "Vivienda de dos plantas", en = "Two-storey house" }

@@ -9,6 +9,18 @@ if (canvas) {
   });
 }
 
+// A video starts in its own place, without a visit to YouTube.
+for (const a of document.querySelectorAll(".video")) a.addEventListener("click", (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  const box = document.createElement("div"), frame = document.createElement("iframe");
+  box.className = "video";
+  frame.src = `https://www.youtube-nocookie.com/embed/${a.dataset.video}?autoplay=1&rel=0`;
+  frame.title = a.dataset.title; frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+  box.append(frame); a.replaceWith(box); frame.focus();
+});
+
 // The mouse is a wet brush: it leaves a pale trail that spreads and dries.
 if (matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const c = document.createElement("canvas"), g = c.getContext("2d"), LIFE = 1500, SCALE = .5;

@@ -65,6 +65,12 @@ dd{font-weight:500}
 
 .cover{display:block;width:100%}
 
+/* A video's picture, until it is played */
+.video{position:relative;display:block;aspect-ratio:16/9;background:var(--ink)}
+.video img,.video iframe{display:block;width:100%;height:100%;object-fit:cover;border:0}
+.video span{position:absolute;left:0;bottom:0;display:flex;align-items:center;min-height:52px;padding:0 24px;background:var(--red);color:var(--ink);font-weight:500}
+.video:hover span{background:var(--paper)}
+
 /* Drawings: red where the building is cut, ink everywhere else */
 .drawings{padding-top:0}
 .drawings figure{margin-top:clamp(32px,5vw,64px)}
@@ -72,6 +78,7 @@ figcaption{margin-top:10px}
 .sheet{position:relative}
 .sheet svg{display:block;width:100%;height:auto;stroke:var(--ink);fill:none;stroke-width:.8;stroke-linejoin:round}
 .sheet img{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none}
+.sheet.flat img,.cover{position:static;height:auto;mix-blend-mode:multiply}
 .sheet text{stroke:none;fill:var(--ink)}
 .sheet .wo,.sheet .wi{stroke-linecap:square}
 .sheet .wi{stroke:var(--red)}
@@ -129,6 +136,7 @@ footer nav{margin-left:auto}
   .scroll .sheet{width:820px;margin-inline:var(--side)}
   .scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--red) transparent}
   .scroll figcaption{position:sticky;left:0;padding:0 var(--side);width:100vw}
+  .scroll .sheet.flat{width:1150px}
   .work .scroll{overflow:visible;margin:0}
   .work .scroll .sheet{width:auto;margin:0}
   footer nav{margin:0;width:100%}

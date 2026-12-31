@@ -11,6 +11,7 @@ import * as T from "./vendor/three.js";
 const PAINTS = [
   ["wash", .82], ["wash", .12], ["red", .04], ["water", 0], ["water", 0, .72], ["wash", .72],
   ["wash", .5], ["ink", .8], ["water", .35], ["wash", .94],
+  ["red", .34, .62], ["red", .3], ["ink", .22],
 ];
 
 const SCREEN = `void main() { gl_Position = vec4(position.xy, 0., 1.); }`;
@@ -127,7 +128,10 @@ export async function stage(canvas) {
   const hero = canvas.dataset.scene === "hero", thing = canvas.dataset.scene === "thing", slider = document.getElementById(canvas.dataset.cut);
   const response = await fetch(canvas.dataset.model);
   if (!response.ok) throw new Error(`model: ${response.status}`);
-  const colours = palette(), shape = geometry(await response.arrayBuffer(), colours);
+  const colours = palette(), shape = geometry(await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(), colours);
+  shape.computeBoundingBox();
+  const box = shape.boundingBox, top = box.max.y * shape.scale;
+  const spread = Math.max(1, (box.max.x - box.min.x) * shape.scale / 31); // how much wider than the pavilion
 
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: "low-power" });
   renderer.outputColorSpace = T.LinearSRGBColorSpace; // the last pass works in screen colours
@@ -202,12 +206,13 @@ void main() {
 
   // ── View ─────────────────────────────────────────────────────────────────
   const camera = new T.PerspectiveCamera(24, 1, 5, 320), v = new T.Vector3();
-  const middle = new T.Vector3(0, hero ? 5.6 : 1.6, 0);
+  const middle = new T.Vector3(0, hero ? top * .345 : top * .24, 0);
   let turn = hero ? -.5 : thing ? .55 : -.55, tilt = hero ? .2 : thing ? .3 : .42, queued = 0, W = 0, H = 0;
   function render() {
     queued = 0;
     const narrow = W < 760, wide = W / H;
-    const far = hero ? (narrow ? Math.max(80, 56 / wide) : Math.max(62, 74 / Math.min(wide, 1.5))) : thing ? Math.max(33, 42 / wide) : Math.max(46, (narrow ? 94 : 80) / wide);
+    let far = hero ? (narrow ? Math.max(80, 62 / wide) : Math.max(62, 74 / Math.min(wide, 1.5))) : thing ? Math.max(33, 42 / wide) : Math.max(46, (narrow ? 94 : 80) / wide);
+    if (!thing) far *= spread;
     camera.position.set(Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt)).multiplyScalar(far).add(middle);
     camera.lookAt(middle);
     // On the home page it stands to the right of the name, or under it on a phone.
@@ -215,7 +220,7 @@ void main() {
     camera.updateMatrixWorld();
     const size = Math.min(W, H * 1.2);
     v.set(0, hero ? 7.4 : 4, 0).project(camera);
-    if (hero) u.disc.value.set((v.x * .5 + .5) * W + size * (narrow ? .06 : .1), (v.y * .5 + .5) * H + size * .04, size * (narrow ? .36 : .31));
+    if (hero) u.disc.value.set((v.x * .5 + .5) * W + size * (narrow ? .06 : .1), (v.y * .5 + .5) * H + size * .04, size * (narrow ? .36 : .31) / spread);
     if (hero) u.disc.value.y = Math.min(u.disc.value.y, H - u.disc.value.z - 76); // clear of the menu
     else u.disc.value.set(W * .5 + size * .2, Math.min((v.y * .5 + .5) * H + size * .14, H - size * .24), size * .22);
     v.set(0, -.3, 0).project(camera);
@@ -259,7 +264,7 @@ void main() {
 
   if (slider) {
     const cut = () => {
-      const top = 6.45, low = .5; // above the parapet, and at the height of a table
+      const low = +canvas.dataset.low; // the height of a table
       plane.constant = cutY.value = +slider.value === 100 ? 1e4 : low + (top - low) * slider.value / 100;
       renderer.shadowMap.needsUpdate = true; draw();
     };

@@ -10,6 +10,10 @@ links = [
   { label = "GitHub", url = "https://github.com/nojsun" },
 ]
 
+# The building at the top of the home page: a name in content/models/, or "pavilion".
+cover = "u-sak-najil"
+cover_label = { es = "U sak najil, una casa con techos de teja, en acuarela frente a un sol rojo", en = "U sak najil, a house with tiled roofs, in watercolor in front of a red sun" }
+
 # A link under a section's heading on the home page.
 [section_links.architecture]
 label = { es = "Studio K'ak' en Instagram", en = "Studio K'ak' on Instagram" }
