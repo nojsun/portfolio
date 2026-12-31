@@ -107,11 +107,14 @@ function geometry(buffer, colours) {
   const bytes = new T.InterleavedBuffer(new Int8Array(buffer, 16, vertices * 12), 12);
   g.setAttribute("position", new T.InterleavedBufferAttribute(shorts, 3, 0));
   g.setAttribute("normal", new T.InterleavedBufferAttribute(bytes, 3, 8, true));
-  g.setIndex(new T.BufferAttribute(new Uint32Array(buffer, end, indices), 1));
+  const wide = vertices > 65536 ? Uint32Array : Uint16Array;
+  g.setIndex(new T.BufferAttribute(new wide(buffer, end, indices), 1));
+  const own = new Uint8Array(buffer, end + indices * wide.BYTES_PER_ELEMENT); // the model's own colours, if any
   const raw = new Uint8Array(buffer, 16, vertices * 12), colour = new Uint8Array(vertices * 4);
   for (let i = 0; i < vertices; i++) {
     const [name, white, dark = 1] = PAINTS[raw[i * 12 + 6]];
-    for (let k = 0; k < 3; k++) { const v = colours[name][k]; colour[i * 4 + k] = (v + (1 - v) * white) * dark * 255; }
+    for (let k = 0; k < 3; k++) if (own.length) colour[i * 4 + k] = 255 - (255 - own[i * 3 + k]) * .78; // thinned with water
+     else { const v = colours[name][k]; colour[i * 4 + k] = (v + (1 - v) * white) * dark * 255; }
     colour[i * 4 + 3] = raw[i * 12 + 7]; // 1 on loose things, such as furniture
   }
   g.setAttribute("paint", new T.BufferAttribute(colour, 4));
@@ -121,7 +124,7 @@ function geometry(buffer, colours) {
 
 /** Draws the canvas's model and lets people turn it. */
 export async function stage(canvas) {
-  const hero = canvas.dataset.scene === "hero", slider = document.getElementById(canvas.dataset.cut);
+  const hero = canvas.dataset.scene === "hero", thing = canvas.dataset.scene === "thing", slider = document.getElementById(canvas.dataset.cut);
   const response = await fetch(canvas.dataset.model);
   if (!response.ok) throw new Error(`model: ${response.status}`);
   const colours = palette(), shape = geometry(await response.arrayBuffer(), colours);
@@ -200,11 +203,11 @@ void main() {
   // ── View ─────────────────────────────────────────────────────────────────
   const camera = new T.PerspectiveCamera(24, 1, 5, 320), v = new T.Vector3();
   const middle = new T.Vector3(0, hero ? 5.6 : 1.6, 0);
-  let turn = hero ? -.5 : -.55, tilt = hero ? .2 : .42, queued = 0, W = 0, H = 0;
+  let turn = hero ? -.5 : thing ? .55 : -.55, tilt = hero ? .2 : thing ? .3 : .42, queued = 0, W = 0, H = 0;
   function render() {
     queued = 0;
     const narrow = W < 760, wide = W / H;
-    const far = hero ? (narrow ? Math.max(80, 56 / wide) : Math.max(62, 74 / Math.min(wide, 1.5))) : Math.max(46, (narrow ? 94 : 80) / wide);
+    const far = hero ? (narrow ? Math.max(80, 56 / wide) : Math.max(62, 74 / Math.min(wide, 1.5))) : thing ? Math.max(33, 42 / wide) : Math.max(46, (narrow ? 94 : 80) / wide);
     camera.position.set(Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt)).multiplyScalar(far).add(middle);
     camera.lookAt(middle);
     // On the home page it stands to the right of the name, or under it on a phone.

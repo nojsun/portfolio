@@ -3,11 +3,16 @@
 //! ```text
 //! "AGUA"  u32 vertices  u32 indices  f32 scale (metres per position unit)
 //! vertex: i16 x, y, z   u8 paint   u8 loose   i8 normal x, y, z   0
-//! index:  u32
+//! index:  u16, or u32 with more than 65,536 vertices
+//! colour: u8 red, green, blue for each vertex, only if the model has its own
 //! ```
 //!
-//! Little endian, metres, y pointing up. A vertex names a paint, not a
-//! colour, so the page's palette decides what it looks like.
+//! Little endian, metres, y pointing up. The buildings made here name paints,
+//! so the page's palette decides what they look like. Models made elsewhere
+//! come from `content/models/*.obj` with their own colours.
+
+use crate::Res;
+use std::collections::HashMap;
 
 /// The numbers index `PAINTS` in `static/painter.js`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -32,6 +37,8 @@ pub struct Mesh {
     /// Paint, loose, normal.
     attr: Vec<(u8, u8, P3)>,
     idx: Vec<u32>,
+    /// The model's own colours, or none.
+    rgb: Vec<[u8; 3]>,
 }
 
 impl Mesh {
@@ -140,8 +147,12 @@ impl Mesh {
             o.push(0);
         }
         for i in &self.idx {
-            o.extend(i.to_le_bytes());
+            match u16::try_from(*i) {
+                Ok(i) if self.pos.len() <= 65536 => o.extend(i.to_le_bytes()),
+                _ => o.extend(i.to_le_bytes()),
+            }
         }
+        o.extend(self.rgb.iter().flatten());
         o
     }
 
@@ -168,6 +179,59 @@ impl Mesh {
             n[0] * m[0] + n[1] * m[1] + n[2] * m[2] >= -1e-9
         })
     }
+}
+
+/// How long the longest side of a model from outside is made, in metres.
+const LONGEST: f64 = 13.0;
+
+/// Reads an OBJ file with colours on its vertices (`v x y z r g b`) and
+/// normals, as Blender and three.js write it. The model is centred, stood on
+/// the ground and scaled, so its units don't matter.
+pub fn obj(text: &str) -> Res<Mesh> {
+    let (mut v, mut n, mut m) = (Vec::<[f64; 6]>::new(), Vec::<P3>::new(), Mesh::default());
+    let mut seen = HashMap::new();
+    for (row, line) in text.lines().enumerate() {
+        let wrong = || format!("line {}: {line}", row + 1);
+        let mut words = line.split_whitespace();
+        let kind = words.next();
+        if kind == Some("v") || kind == Some("vn") {
+            let x = words.map(str::parse).collect::<Result<Vec<f64>, _>>().map_err(|_| wrong())?;
+            match x[..] {
+                [a, b, c, r, g, l] if kind == Some("v") => v.push([a, b, c, r, g, l]),
+                [a, b, c] if kind == Some("v") => v.push([a, b, c, 0.9, 0.9, 0.9]),
+                [a, b, c] => n.push([a, b, c]),
+                _ => return Err(wrong().into()),
+            }
+        } else if kind == Some("f") {
+            let mut face = Vec::new();
+            for w in words {
+                // "place/picture/normal", counted from 1.
+                let mut part = w.split('/').map(|s| s.parse::<usize>().ok().and_then(|i| i.checked_sub(1)));
+                let (Some(Some(a)), Some(Some(b))) = (part.next(), part.nth(1)) else { return Err(wrong().into()) };
+                let (Some(p), Some(normal)) = (v.get(a), n.get(b)) else { return Err(wrong().into()) };
+                face.push(*seen.entry((a, b)).or_insert_with(|| {
+                    m.pos.push([p[0], p[1], p[2]]);
+                    m.attr.push((0, 1, *normal));
+                    m.rgb.push([p[3], p[4], p[5]].map(|c| (c * 255.0).round() as u8));
+                    m.pos.len() as u32 - 1
+                }));
+            }
+            for i in 2..face.len() {
+                m.idx.extend([face[0], face[i - 1], face[i]]);
+            }
+        }
+    }
+    let side = |k: usize| m.pos.iter().fold((f64::MAX, f64::MIN), |(a, b), p| (a.min(p[k]), b.max(p[k])));
+    let [x, y, z] = [side(0), side(1), side(2)];
+    let long = [x, y, z].iter().map(|s| s.1 - s.0).fold(0.0, f64::max);
+    if m.idx.is_empty() || long <= 0.0 {
+        return Err("the model is empty".into());
+    }
+    let (k, from) = (LONGEST / long, [(x.0 + x.1) / 2.0, y.0, (z.0 + z.1) / 2.0]);
+    for p in &mut m.pos {
+        *p = [0, 1, 2].map(|i| (p[i] - from[i]) * k);
+    }
+    Ok(m)
 }
 
 /// The building on the home page. It is an illustration, not a project: a
@@ -256,7 +320,20 @@ mod tests {
         m.cuboid([0.0; 3], [2.0, 0.0, 1.0], Paint::Red, true); // empty
         let b = m.to_bytes();
         assert_eq!(&b[..4], b"AGUA");
-        assert_eq!(b.len(), 16 + 24 * 12 + 36 * 4);
+        assert_eq!(b.len(), 16 + 24 * 12 + 36 * 2);
         assert_eq!(b[22..24], [Paint::Red as u8, 1]);
+    }
+
+    #[test]
+    fn obj_files() {
+        let text = "o x\nv 5 5 5 1 0 0\nv 7 5 5 0 1 0\nv 7 6 5 0 0 1\nv 5 6 5\nvn 0 0 1\nf 1//1 2//1 3//1 4//1\n";
+        let m = obj(text).unwrap();
+        assert_eq!(m.pos[2], [LONGEST / 2.0, LONGEST / 2.0, 0.0]);
+        assert_eq!((m.idx.as_slice(), m.rgb[2]), ([0, 1, 2, 0, 2, 3].as_slice(), [0, 0, 255]));
+        assert!(m.normals_agree());
+        assert_eq!(m.to_bytes().len(), 16 + 4 * 12 + 6 * 2 + 4 * 3);
+        for bad in ["", "v 1 2", "v 0 0 0\nvn 0 0 1\nf 1//1 2//1 3//1", "v 0 0 0\nf 1 1 1"] {
+            assert!(obj(bad).is_err(), "{bad}");
+        }
     }
 }

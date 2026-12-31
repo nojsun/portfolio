@@ -1,6 +1,6 @@
 # portfolio
 
-Fabrizio Vásquez's architecture and design portfolio: <https://nojsun.github.io/portfolio/>
+Fabrizio Vásquez's architecture, design and 3D modelling portfolio: <https://nojsun.github.io/portfolio/>
 
 Rust builds every page, drawing, watercolor wash and 3D model ahead of time.
 three.js shows the models.
@@ -15,6 +15,7 @@ cargo test
 | Words of the site | `content/site.toml` |
 | A project | `content/projects/<name>.toml`, shown at `/<section>/<name>/` |
 | A building | `content/plans/<name>.toml` ([format](content/plans/README.md)) |
+| A 3D model | `content/models/<name>.obj`, with colors on its vertices, named in its project |
 | Colors | `static/style.css` and `src/wash.rs` |
 
 Spanish is at the root and English under `/en/`. Pushing to `main` publishes.

@@ -69,16 +69,24 @@ struct Link {
 enum Section {
     Architecture,
     Design,
+    Modelling,
 }
+
+const SECTIONS: [Section; 3] = [Section::Architecture, Section::Design, Section::Modelling];
 
 impl Section {
     fn id(self) -> &'static str {
-        if self == Section::Architecture { "architecture" } else { "design" }
+        match self {
+            Section::Architecture => "architecture",
+            Section::Design => "design",
+            Section::Modelling => "modelling",
+        }
     }
     fn name(self, l: Lang) -> &'static str {
         match self {
             Section::Architecture => l.pick("Arquitectura", "Architecture"),
             Section::Design => l.pick("Diseño", "Design"),
+            Section::Modelling => l.pick("Modelado 3D", "3D modelling"),
         }
     }
 }
@@ -103,6 +111,23 @@ struct Project {
     plan: Option<String>,
     #[serde(default)]
     pieces: Vec<Piece>,
+    /// A 3D model, `content/models/<name>.obj`.
+    model: Option<String>,
+    /// Its picture for the home page, a path in `static/`.
+    cover: Option<Cover>,
+}
+
+#[derive(Deserialize)]
+#[serde(from = "String")]
+struct Cover {
+    image: String,
+    size: (usize, usize),
+}
+
+impl From<String> for Cover {
+    fn from(image: String) -> Self {
+        Cover { image, size: (0, 0) }
+    }
 }
 
 #[derive(Deserialize)]
@@ -148,10 +173,11 @@ fn projects() -> Res<Vec<Project>> {
         }
         let mut p: Project = read(path)?;
         p.slug = slug.into();
-        for q in &mut p.pieces {
-            let file = format!("static/{}", q.image);
+        let cover = p.cover.iter_mut().map(|c| (&c.image, &mut c.size));
+        for (image, size) in p.pieces.iter_mut().map(|q| (&q.image, &mut q.size)).chain(cover) {
+            let file = format!("static/{image}");
             let s = imagesize::size(&file).map_err(|e| format!("{path}: {file}: {e}"))?;
-            q.size = (s.width, s.height);
+            *size = (s.width, s.height);
         }
         all.push(p);
     }
@@ -173,6 +199,8 @@ struct Frame<'a> {
     lang: Lang,
     /// Path of the page inside its language, "" for the home page.
     path: &'a str,
+    /// The sections that have a project.
+    sections: &'a [Section],
     made: &'a Made,
 }
 
@@ -201,7 +229,7 @@ impl Frame<'_> {
             s if s.is_empty() => "./".into(),
             s => s,
         };
-        let nav: String = [Section::Architecture, Section::Design].map(|s| format!(r#"<a href="{}#{}">{}</a>"#, self.to(""), s.id(), s.name(l))).concat();
+        let nav: String = self.sections.iter().map(|s| format!(r#"<a href="{}#{}">{}</a>"#, self.to(""), s.id(), s.name(l))).collect();
         let links: String = site.links.iter().map(|k| format!(r#"<a href="{}" rel="me">{}</a>"#, esc(&k.url), esc(&k.label))).collect();
         format!(
             r##"<!DOCTYPE html>
@@ -220,7 +248,7 @@ impl Frame<'_> {
 </head>
 <body>
 <a class="skip" href="#main">{skip}</a>
-<header class="top">{mast}<nav>{nav}<a href="{switch}" hreflang="{olang}" lang="{olang}">{oname}</a></nav></header>
+<header class="top">{mast}<nav>{nav}</nav><a class="lang" href="{switch}" hreflang="{olang}" lang="{olang}">{oname}</a></header>
 <main id="main">{body}</main>
 <footer><p class="name">{name}</p><p>{role}</p><nav>{links}</nav></footer>
 </body>
@@ -310,7 +338,13 @@ pub fn write(made: &mut Made) -> Res<()> {
             made.insert(format!("models/{}.bin", p.slug), plan::solid::build(&plan).to_bytes());
             plans.insert(&p.slug, plan);
         }
+        if let Some(name) = &p.model {
+            let file = format!("content/models/{name}.obj");
+            let mesh = fs::read_to_string(&file).map_err(Into::into).and_then(|t| model::obj(&t)).map_err(|e| format!("{file}: {e}"))?;
+            made.insert(format!("models/{}.bin", p.slug), mesh.to_bytes());
+        }
     }
+    let sections: Vec<Section> = SECTIONS.into_iter().filter(|s| all.iter().any(|p| p.section == *s)).collect();
     let mut pages = Vec::new();
     for l in [Es, En] {
         let mut drawn = BTreeMap::new();
@@ -321,10 +355,10 @@ pub fn write(made: &mut Made) -> Res<()> {
         }
         for p in &all {
             let path = p.path();
-            let f = Frame { site: &site, lang: l, path: &path, made };
+            let f = Frame { site: &site, lang: l, path: &path, sections: &sections, made };
             pages.push((format!("{}{path}index.html", l.prefix()), project(&f, p, drawn.get(p.slug.as_str()))));
         }
-        let f = Frame { site: &site, lang: l, path: "", made };
+        let f = Frame { site: &site, lang: l, path: "", sections: &sections, made };
         pages.push((format!("{}index.html", l.prefix()), home(&f, &all, &drawn)));
     }
     made.extend(pages.into_iter().map(|(path, html)| (path, html.into_bytes())));
@@ -344,15 +378,16 @@ fn home(f: &Frame, all: &[Project], drawn: &BTreeMap<&str, Sheets>) -> String {
         l.pick("Mueve el ratón para pintar. Arrastra para girar.", "Move the mouse to paint. Drag to turn."),
         l.pick("Arrastra para girar.", "Drag to turn."),
     );
-    for s in [Section::Architecture, Section::Design] {
+    for &s in f.sections {
         let _ = write!(b, r#"<section class="band" id="{}"><h2>{}</h2>"#, s.id(), s.name(l));
         for p in all.iter().filter(|p| p.section == s) {
+            let cover = p.cover.as_ref().map(|c| format!(r#"<img class="cover" src="{}" width="{}" height="{}" alt="" loading="lazy" decoding="async">"#, f.file(&c.image), c.size.0, c.size.1));
             let picture = match (drawn.get(p.slug.as_str()), p.pieces.first()) {
                 (Some(d), _) => f.sheet(&d.elevation.0, &d.elevation.1, ""),
                 (_, Some(_)) => {
                     f.gallery(&p.pieces[..p.pieces.len().min(4)], [4.0, 4.0, 1.8], false)
                 }
-                _ => String::new(),
+                _ => cover.unwrap_or_default(),
             };
             let line = p.kind.iter().chain(&p.summary).map(|t| format!("<p>{}</p>", t.get(l))).collect::<String>();
             let soon = if is_empty(p) { format!("<p>{}</p>", soon(l)) } else { String::new() };
@@ -364,7 +399,7 @@ fn home(f: &Frame, all: &[Project], drawn: &BTreeMap<&str, Sheets>) -> String {
 }
 
 fn is_empty(p: &Project) -> bool {
-    p.plan.is_none() && p.pieces.is_empty()
+    p.plan.is_none() && p.pieces.is_empty() && p.model.is_none()
 }
 
 fn soon(l: Lang) -> &'static str {
@@ -380,12 +415,17 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
         let _ = write!(b, "<p>{kind}</p>");
     }
     b.push_str("</div>");
-    if drawn.is_some() {
+    if drawn.is_some() || p.model.is_some() {
+        // Buildings can be cut open; other things only turn.
+        let (scene, cut) = if drawn.is_some() {
+            (r#"data-cut="cut""#, format!(r#"<label for="cut">{}</label><input id="cut" type="range" min="0" max="100" value="100">"#, l.pick("Altura de corte", "Cut height")))
+        } else {
+            (r#"data-scene="thing""#, String::new())
+        };
         let _ = write!(
             b,
-            r#"<section class="model">{}<div class="tools"><label for="cut">{}</label><input id="cut" type="range" min="0" max="100" value="100"><p>{}</p></div><p class="fail" hidden>{}</p></section>"#,
-            f.stage(&format!("models/{}.bin", p.slug), &format!("{} {title}", l.pick("Modelo 3D de", "3D model of")), r#"data-cut="cut""#),
-            l.pick("Altura de corte", "Cut height"),
+            r#"<section class="model">{}<div class="tools">{cut}<p>{}</p></div><p class="fail" hidden>{}</p></section>"#,
+            f.stage(&format!("models/{}.bin", p.slug), &format!("{} {title}", l.pick("Modelo 3D de", "3D model of")), scene),
             l.pick("Arrastra el modelo para girarlo.", "Drag the model to turn it."),
             l.pick("Este navegador no pudo abrir el modelo 3D.", "This browser could not open the 3D model."),
         );

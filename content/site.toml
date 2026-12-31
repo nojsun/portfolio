@@ -5,4 +5,7 @@ role = { es = "Arquitectura y diseño", en = "Architecture and design" }
 description = { es = "Portafolio de arquitectura y diseño de Fabrizio Vásquez.", en = "Architecture and design portfolio of Fabrizio Vásquez." }
 
 # Shown at the foot of every page.
-links = [{ label = "GitHub", url = "https://github.com/nojsun" }]
+links = [
+  { label = "LinkedIn", url = "https://www.linkedin.com/in/nojsuon/" },
+  { label = "GitHub", url = "https://github.com/nojsun" },
+]
