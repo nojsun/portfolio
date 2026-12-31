@@ -1,0 +1,35 @@
+# Spanish for the words used in the drawings. The plans are written in English.
+# "Bedroom 2" is translated as "Bedroom" plus its number. `cargo test` lists
+# any word that is missing here.
+
+"Ground floor" = "Planta baja"
+"Upper floor" = "Planta alta"
+
+"Living / Dining" = "Sala-comedor"
+"Kitchen" = "Cocina"
+"Entrance" = "Acceso"
+"Study" = "Estudio"
+"Guest bedroom" = "Rec. visitas"
+"Main bedroom" = "Rec. principal"
+"Bedroom" = "Recámara"
+"Bath" = "Baño"
+"Dressing" = "Vestidor"
+"Wardrobes" = "Placares y guardado"
+"Laundry" = "Lavado"
+"Storage" = "Almacén"
+"Larder" = "Despensa"
+"Corridor" = "Pasillo"
+"Landing" = "Distribuidor"
+"Terrace" = "Terraza"
+"Pool" = "Piscina"
+
+"Up" = "Sube"
+"Dn" = "Baja"
+"Level" = "Nivel"
+"Room" = "Espacio"
+"Area" = "Superficie"
+"Floor plan" = "Planta"
+"Section" = "Corte"
+"Street elevation" = "Alzado a la calle"
+"Net area inside" = "Superficie útil interior"
+"Dimensions in metres" = "Medidas en metros"

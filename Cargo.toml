@@ -1,0 +1,15 @@
+[package]
+name = "portfolio"
+version = "0.2.0"
+edition = "2024"
+description = "Builds Fabrizio Vásquez's portfolio site: content/ + static/ → dist/"
+
+[dependencies]
+imagesize = "0.14"
+jpeg-encoder = "0.7"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+
+# The washes are painted pixel by pixel, which is slow without this.
+[profile.dev]
+opt-level = 2

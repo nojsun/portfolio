@@ -1,0 +1,27 @@
+# Never add the street, the lot or its measures: this repository is public.
+
+section = "architecture"
+order = 1
+year = "2026"
+title = "Casa Benavídez"
+kind = { es = "Vivienda de dos plantas", en = "Two-storey house" }
+summary = { es = "Una casa de 18 metros de largo y 6 de fondo, con la piscina a un costado.", en = "A house 18 meters long and 6 deep, with the pool at its side." }
+plan = "casa-benavidez"
+facts = [
+  { label = { es = "Estudio", en = "Studio" }, value = "Studio K'ak'" },
+  { label = { es = "Etapa", en = "Stage" }, value = { es = "Anteproyecto", en = "Schematic design" } },
+  { label = { es = "Superficie cubierta", en = "Covered area" }, value = "192.6 m²" },
+  { label = { es = "Programa", en = "Brief" }, value = { es = "Cuatro recámaras, tres baños, estudio y piscina", en = "Four bedrooms, three bathrooms, a study and a pool" } },
+]
+
+[body]
+es = """
+Con 6 metros de fondo, la casa se acorta a 18 y gana un jardín lateral con piscina. Las recámaras dan todas a la calle, sin pasillo delante.
+
+El estar, el comedor y la cocina comparten un solo espacio de 10 × 6 metros, con vidrio a ambos lados. Arriba, la recámara principal se abre a una terraza sobre la cocina.
+"""
+en = """
+At 6 meters deep, the house shortens to 18 and gains a side garden with a pool. Every bedroom faces the street, with no corridor in front.
+
+Living, dining and kitchen share one 10 × 6 meter room, with glass on both sides. Upstairs, the main bedroom opens to a terrace over the kitchen.
+"""

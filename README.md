@@ -1,1 +1,21 @@
 # portfolio
+
+Fabrizio Vásquez's architecture and design portfolio: <https://nojsun.github.io/portfolio/>
+
+Rust builds every page, drawing, watercolor wash and 3D model ahead of time.
+three.js shows the models.
+
+```sh
+cargo run -- --serve   # build into dist/ and preview at http://localhost:8080
+cargo test
+```
+
+| To change | Edit |
+|---|---|
+| Words of the site | `content/site.toml` |
+| A project | `content/projects/<name>.toml`, shown at `/<section>/<name>/` |
+| A building | `content/plans/<name>.toml` ([format](content/plans/README.md)) |
+| Colors | `static/style.css` and `src/wash.rs` |
+
+Spanish is at the root and English under `/en/`. Pushing to `main` publishes.
+Never add an address or lot data of a real house: this repository is public.
