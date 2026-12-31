@@ -56,11 +56,14 @@ struct Site {
     role: Text,
     description: Text,
     links: Vec<Link>,
+    /// A link under the heading of a section on the home page.
+    #[serde(default)]
+    section_links: BTreeMap<Section, Link>,
 }
 
 #[derive(Deserialize)]
 struct Link {
-    label: String,
+    label: Text,
     url: String,
 }
 
@@ -134,6 +137,7 @@ impl From<String> for Cover {
 struct Fact {
     label: Text,
     value: Text,
+    url: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -230,7 +234,7 @@ impl Frame<'_> {
             s => s,
         };
         let nav: String = self.sections.iter().map(|s| format!(r#"<a href="{}#{}">{}</a>"#, self.to(""), s.id(), s.name(l))).collect();
-        let links: String = site.links.iter().map(|k| format!(r#"<a href="{}" rel="me">{}</a>"#, esc(&k.url), esc(&k.label))).collect();
+        let links: String = site.links.iter().map(|k| format!(r#"<a href="{}" rel="me">{}</a>"#, esc(&k.url), k.label.get(l))).collect();
         format!(
             r##"<!DOCTYPE html>
 <html lang="{lang}">
@@ -380,6 +384,9 @@ fn home(f: &Frame, all: &[Project], drawn: &BTreeMap<&str, Sheets>) -> String {
     );
     for &s in f.sections {
         let _ = write!(b, r#"<section class="band" id="{}"><h2>{}</h2>"#, s.id(), s.name(l));
+        if let Some(k) = f.site.section_links.get(&s) {
+            let _ = write!(b, r#"<p class="follow"><a href="{}">{}</a></p>"#, esc(&k.url), k.label.get(l));
+        }
         for p in all.iter().filter(|p| p.section == s) {
             let cover = p.cover.as_ref().map(|c| format!(r#"<img class="cover" src="{}" width="{}" height="{}" alt="" loading="lazy" decoding="async">"#, f.file(&c.image), c.size.0, c.size.1));
             let picture = match (drawn.get(p.slug.as_str()), p.pieces.first()) {
@@ -430,7 +437,14 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
             l.pick("Este navegador no pudo abrir el modelo 3D.", "This browser could not open the 3D model."),
         );
     }
-    let facts: String = p.facts.iter().map(|x| format!("<div><dt>{}</dt><dd>{}</dd></div>", x.label.get(l), x.value.get(l))).collect();
+    let facts: String = p
+        .facts
+        .iter()
+        .map(|x| {
+            let value = x.url.as_ref().map_or_else(|| x.value.get(l), |u| format!(r#"<a href="{}">{}</a>"#, esc(u), x.value.get(l)));
+            format!("<div><dt>{}</dt><dd>{value}</dd></div>", x.label.get(l))
+        })
+        .collect();
     let body = p.body.as_ref().map_or(String::new(), |t| paragraphs(t.raw(l)));
     if !body.is_empty() || !facts.is_empty() {
         let _ = write!(b, r#"<section class="band text"><div>{body}</div><dl>{facts}</dl></section>"#);

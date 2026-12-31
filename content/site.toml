@@ -9,3 +9,8 @@ links = [
   { label = "LinkedIn", url = "https://www.linkedin.com/in/nojsuon/" },
   { label = "GitHub", url = "https://github.com/nojsun" },
 ]
+
+# A link under a section's heading on the home page.
+[section_links.architecture]
+label = { es = "Studio K'ak' en Instagram", en = "Studio K'ak' on Instagram" }
+url = "https://www.instagram.com/studio.kak1/"

@@ -39,6 +39,9 @@ nav a,.head p a{display:inline-flex;align-items:center;min-height:44px}
 @media(hover:none),(pointer:coarse){.mouse{display:none}.touch{display:inline}}
 
 .band{max-width:calc(1240px + 2*var(--side));margin:auto;padding:clamp(48px,7vw,104px) var(--side)}
+.follow{margin-top:8px}
+.follow a,dd a{display:inline-flex;align-items:center;min-height:44px}
+dd a{margin:-9px 0}
 .work{margin-top:clamp(28px,4vw,48px)}
 .work>a{display:block;text-decoration:none}
 .work h3{font-size:clamp(28px,3.6vw,40px);margin:18px 0 6px}
