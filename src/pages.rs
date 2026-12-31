@@ -121,6 +121,9 @@ struct Project {
     /// Plans and elevations that come as pictures on white.
     #[serde(default)]
     drawings: Vec<Piece>,
+    /// Structure and services: wide sheets with small words, each one folded.
+    #[serde(default)]
+    technical: Vec<Piece>,
     /// A YouTube video: the letters after `v=` in its address.
     video: Option<String>,
     /// A whole building, `content/models/<name>.bin`, made by `--import`.
@@ -199,7 +202,7 @@ fn projects() -> Res<Vec<Project>> {
         }
         p.slug = slug.into();
         let cover = p.cover.iter_mut().map(|c| (&c.image, &mut c.size));
-        for (image, size) in p.pieces.iter_mut().chain(&mut p.drawings).map(|q| (&q.image, &mut q.size)).chain(cover) {
+        for (image, size) in p.pieces.iter_mut().chain(&mut p.drawings).chain(&mut p.technical).map(|q| (&q.image, &mut q.size)).chain(cover) {
             let file = format!("static/{image}");
             let s = imagesize::size(&file).map_err(|e| format!("{path}: {file}: {e}"))?;
             *size = (s.width, s.height);
@@ -513,7 +516,9 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
         );
     }
     if !p.pieces.is_empty() {
-        let _ = write!(b, r#"<section class="band pieces">{}</section>"#, f.gallery(&p.pieces, [2.0, 1.8, 1.0], true));
+        // Many pictures go in pairs, or the page would never end.
+        let ideals = if p.pieces.len() > 6 { [3.6, 3.6, 1.0] } else { [2.0, 1.8, 1.0] };
+        let _ = write!(b, r#"<section class="band pieces">{}</section>"#, f.gallery(&p.pieces, ideals, true));
     }
     if !p.drawings.is_empty() {
         let _ = write!(b, r#"<section class="band drawings"><h2>{}</h2>"#, l.pick("Planos", "Drawings"));
@@ -524,6 +529,27 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
                 r#"<figure{}><div class="sheet flat"><img src="{}" width="{}" height="{}" alt="{t}" loading="lazy" decoding="async"></div><figcaption>{t}</figcaption></figure>"#,
                 // Plans have words to read, so phones scroll them; a long elevation reads whole.
                 if q.size.0 > 2 * q.size.1 { "" } else { r#" class="scroll""# },
+                f.file(&q.image),
+                q.size.0,
+                q.size.1
+            );
+        }
+        b.push_str("</section>");
+    }
+    if !p.technical.is_empty() {
+        let _ = write!(
+            b,
+            r#"<section class="band technical"><h2>{}</h2><p>{}</p>"#,
+            l.pick("Planos técnicos", "Technical drawings"),
+            l.pick("Preliminares, no aptos para construcción. Toca una lámina para ampliarla.", "Preliminary, not for construction, and labelled in Spanish. Tap a sheet to enlarge it."),
+        );
+        for q in &p.technical {
+            let t = q.title.get(l);
+            // A folded sheet is not downloaded until it is opened.
+            let _ = write!(
+                b,
+                r#"<details><summary>{t}</summary><div class="wide"><button class="sheet flat" type="button" aria-pressed="false" aria-label="{}: {t}"><img src="{}" width="{}" height="{}" alt="" loading="lazy" decoding="async"></button></div></details>"#,
+                l.pick("Ampliar", "Enlarge"),
                 f.file(&q.image),
                 q.size.0,
                 q.size.1

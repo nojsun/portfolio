@@ -13,7 +13,7 @@ lowest_cut = 1.4
 facts = [
   { label = { es = "Estudio", en = "Studio" }, value = "Studio K'ak'", url = "https://www.instagram.com/studio.kak1/" },
   { label = { es = "Etapa", en = "Stage" }, value = { es = "Anteproyecto", en = "Preliminary design" } },
-  { label = { es = "Superficie construida", en = "Built area" }, value = { es = "367 m², con cochera", en = "367 m², garage included" } },
+  { label = { es = "Superficie construida", en = "Built area" }, value = { es = "366 m², con cochera", en = "366 m², garage included" } },
   { label = { es = "Programa", en = "Brief" }, value = { es = "Tres recámaras, biblioteca, taller, estudio y sala de entrenamiento", en = "Three bedrooms, a library, a workshop, a studio and a training room" } },
 ]
 
@@ -21,12 +21,12 @@ facts = [
 es = """
 La casa se reparte en tres volúmenes con techos de teja y aleros anchos. Las recámaras quedan arriba, en el volumen de dos plantas. El estudio y la sala de entrenamiento ocupan un pabellón aparte, unido por una galería cubierta.
 
-En el centro, la sala, el comedor y la cocina comparten un solo espacio bajo la estructura de madera, con una linterna que trae luz desde el techo. Todo se abre al norte, hacia la terraza con pérgola y el estanque.
+En el centro, la sala, el comedor y la cocina comparten un solo espacio bajo la estructura de madera, con una linterna que trae luz desde el techo. Todo se abre al norte, hacia la terraza con pérgola, el horno exterior y un estanque pequeño.
 """
 en = """
 The house is split into three volumes with tiled roofs and wide eaves. The bedrooms are upstairs, in the two-storey volume. The studio and the training room have a pavilion of their own, joined by a covered gallery.
 
-At the center, living, dining and kitchen share one space under the timber structure, with a lantern that brings light in from the roof. It all opens north, to the terrace with its pergola and the pond.
+At the center, living, dining and kitchen share one space under the timber structure, with a lantern that brings light in from the roof. It all opens north, to the terrace with its pergola, the outdoor oven and a small pond.
 """
 
 [[pieces]]
@@ -35,11 +35,103 @@ title = { es = "Desde el sur", en = "From the south" }
 
 [[pieces]]
 image = "images/sak-najil/garden.webp"
-title = { es = "Terraza norte y estanque", en = "North terrace and pond" }
+title = { es = "Terraza norte y jardín", en = "North terrace and garden" }
 
 [[pieces]]
 image = "images/sak-najil/living.webp"
-title = { es = "Comedor y sala", en = "Dining and living" }
+title = { es = "Comedor y sala bajo la linterna", en = "Dining and living under the roof lantern" }
+
+[[pieces]]
+image = "images/sak-najil/aerial.webp"
+title = { es = "Vista aérea desde el sureste", en = "Aerial view from the south-east" }
+
+[[pieces]]
+image = "images/sak-najil/front.webp"
+title = { es = "Frente sur", en = "South front" }
+
+[[pieces]]
+image = "images/sak-najil/dusk.webp"
+title = { es = "Lado sur al atardecer", en = "South side at dusk" }
+
+[[pieces]]
+image = "images/sak-najil/entry.webp"
+title = { es = "Entrada", en = "Entrance" }
+
+[[pieces]]
+image = "images/sak-najil/court.webp"
+title = { es = "Patio entre los volúmenes", en = "Courtyard between the wings" }
+
+[[pieces]]
+image = "images/sak-najil/hall.webp"
+title = { es = "Vestíbulo y escalera", en = "Hall and stair" }
+
+[[pieces]]
+image = "images/sak-najil/lounge.webp"
+title = { es = "Sala", en = "Living room" }
+
+[[pieces]]
+image = "images/sak-najil/dining.webp"
+title = { es = "Comedor", en = "Dining room" }
+
+[[pieces]]
+image = "images/sak-najil/table.webp"
+title = { es = "Mesa del comedor", en = "Dining table" }
+
+[[pieces]]
+image = "images/sak-najil/kitchen.webp"
+title = { es = "Cocina", en = "Kitchen" }
+
+[[pieces]]
+image = "images/sak-najil/terrace.webp"
+title = { es = "Terraza norte", en = "North terrace" }
+
+[[pieces]]
+image = "images/sak-najil/oven.webp"
+title = { es = "Horno exterior", en = "Outdoor oven" }
+
+[[pieces]]
+image = "images/sak-najil/steps.webp"
+title = { es = "Escalones de la terraza al jardín", en = "Terrace steps to the garden" }
+
+[[pieces]]
+image = "images/sak-najil/pond.webp"
+title = { es = "Terraza y jardín", en = "Terrace and garden" }
+
+[[pieces]]
+image = "images/sak-najil/nightgarden.webp"
+title = { es = "Jardín al atardecer", en = "Garden at dusk" }
+
+[[pieces]]
+image = "images/sak-najil/library.webp"
+title = { es = "Biblioteca", en = "Library" }
+
+[[pieces]]
+image = "images/sak-najil/desk.webp"
+title = { es = "Escritorio de la biblioteca", en = "Library desk" }
+
+[[pieces]]
+image = "images/sak-najil/main.webp"
+title = { es = "Recámara principal", en = "Main bedroom" }
+
+[[pieces]]
+image = "images/sak-najil/bed2.webp"
+title = { es = "Recámara", en = "Bedroom" }
+
+[[pieces]]
+image = "images/sak-najil/bath.webp"
+title = { es = "Baño", en = "Bathroom" }
+
+[[pieces]]
+image = "images/sak-najil/consult.webp"
+title = { es = "Estudio", en = "Studio" }
+
+[[pieces]]
+image = "images/sak-najil/workshop.webp"
+title = { es = "Taller", en = "Workshop" }
+
+[[pieces]]
+image = "images/sak-najil/training.webp"
+title = { es = "Sala de entrenamiento", en = "Training room" }
 
 [[drawings]]
 image = "images/sak-najil/plan-0.webp"
@@ -48,6 +140,14 @@ title = { es = "Planta baja", en = "Ground floor" }
 [[drawings]]
 image = "images/sak-najil/plan-1.webp"
 title = { es = "Planta alta", en = "Upper floor" }
+
+[[drawings]]
+image = "images/sak-najil/section-a.webp"
+title = { es = "Corte A, hacia el norte", en = "Section A, looking north" }
+
+[[drawings]]
+image = "images/sak-najil/section-b.webp"
+title = { es = "Corte B, hacia el poniente", en = "Section B, looking west" }
 
 [[drawings]]
 image = "images/sak-najil/south.webp"
@@ -64,3 +164,55 @@ title = { es = "Fachada oriente", en = "East elevation" }
 [[drawings]]
 image = "images/sak-najil/west.webp"
 title = { es = "Fachada poniente", en = "West elevation" }
+
+[[technical]]
+image = "images/sak-najil/foundations.webp"
+title = { es = "Cimentación", en = "Foundations" }
+
+[[technical]]
+image = "images/sak-najil/slab.webp"
+title = { es = "Estructura de la planta alta", en = "Upper floor structure" }
+
+[[technical]]
+image = "images/sak-najil/roof.webp"
+title = { es = "Estructura de techos", en = "Roof structure" }
+
+[[technical]]
+image = "images/sak-najil/water-0.webp"
+title = { es = "Agua, planta baja", en = "Water supply, ground floor" }
+
+[[technical]]
+image = "images/sak-najil/water-1.webp"
+title = { es = "Agua, planta alta", en = "Water supply, upper floor" }
+
+[[technical]]
+image = "images/sak-najil/drainage-0.webp"
+title = { es = "Drenaje, planta baja", en = "Drainage, ground floor" }
+
+[[technical]]
+image = "images/sak-najil/drainage-1.webp"
+title = { es = "Drenaje, planta alta", en = "Drainage, upper floor" }
+
+[[technical]]
+image = "images/sak-najil/lighting-0.webp"
+title = { es = "Alumbrado, planta baja", en = "Lighting, ground floor" }
+
+[[technical]]
+image = "images/sak-najil/power-0.webp"
+title = { es = "Contactos y fuerza, planta baja", en = "Power, ground floor" }
+
+[[technical]]
+image = "images/sak-najil/electrical-1.webp"
+title = { es = "Alumbrado y contactos, planta alta", en = "Lighting and power, upper floor" }
+
+[[technical]]
+image = "images/sak-najil/one-line.webp"
+title = { es = "Diagrama unifilar y cuadro de cargas", en = "One-line diagram and loads" }
+
+[[technical]]
+image = "images/sak-najil/air-0.webp"
+title = { es = "Aire y ventilación, planta baja", en = "Air conditioning, ground floor" }
+
+[[technical]]
+image = "images/sak-najil/air-1.webp"
+title = { es = "Aire y ventilación, planta alta", en = "Air conditioning, upper floor" }

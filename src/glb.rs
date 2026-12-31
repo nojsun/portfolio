@@ -180,7 +180,7 @@ fn garden(m: &mut Mesh) {
     let [lo, hi] = m.bounds();
     let ground = -0.02;
     // Around the pond, which is dug into the ground.
-    let pond = [[-3.9, -8.85], [3.9, -6.95]];
+    let pond = [[1.6, -8.8], [4.8, -7.7]];
     let (x, z) = ([lo[0] - 3.5, hi[0] + 3.5], [lo[2] - 2.5, hi[2] + 3.5]);
     for (a, b) in [
         ([x[0], z[0]], [pond[0][0], z[1]]),
@@ -204,7 +204,7 @@ fn garden(m: &mut Mesh) {
         m.ball([x, ground + 0.6 * r, z], [r, 0.8 * r, r], Paint::Leaf);
     }
     // Grass in loose handfuls, wherever nothing else stands.
-    let built = [[-14.2, -5.6, -6.4, 8.4], [-6.7, -7.1, 5.6, 6.8], [5.3, -5.2, 7.7, 6.8], [7.4, -6.9, 14.3, 8.4], [-4.3, -9.3, 4.3, -6.5]];
+    let built = [[-14.2, -5.6, -6.4, 8.4], [-6.7, -7.1, 5.6, 6.8], [5.3, -5.2, 7.7, 6.8], [7.4, -6.9, 14.3, 8.4], [1.5, -8.9, 4.9, -7.6], [4.9, -6.9, 7.7, -3.5], [7.0, -8.6, 8.6, -5.8]];
     let taken = |x: f64, z: f64| {
         built.iter().any(|b| x > b[0] - 0.3 && z > b[1] - 0.3 && x < b[2] + 0.3 && z < b[3] + 0.3)
             || ways.iter().any(|w| x > w[0] - 0.3 && x < w[1] + 0.3 && z > w[2])
