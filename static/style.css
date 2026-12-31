@@ -77,6 +77,17 @@ dd{font-weight:500}
 .drawings{padding-top:0}
 .drawings figure{margin-top:clamp(32px,5vw,64px)}
 figcaption{margin-top:10px}
+/* Technical sheets: a list that unfolds; a tap makes a sheet its full size */
+.technical{padding-top:0}
+.technical>p{margin:16px 0 24px}
+.technical details{border-bottom:1px solid var(--faint)}
+.technical details:first-of-type{border-top:2px solid var(--red)}
+.technical summary{padding:14px 0;font-weight:500;cursor:pointer}
+.technical summary::marker{color:var(--red)}
+.technical summary:hover{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:.25em}
+.wide{overflow:auto;padding:8px 0 24px;scrollbar-width:thin;scrollbar-color:var(--red) transparent}
+.wide .sheet{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.wide .sheet[aria-pressed=true]{width:2000px;cursor:zoom-out}
 .sheet{position:relative}
 .sheet svg{display:block;width:100%;height:auto;stroke:var(--ink);fill:none;stroke-width:.8;stroke-linejoin:round}
 .sheet img{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none}
@@ -140,6 +151,7 @@ footer nav{margin-left:auto}
   .scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--red) transparent}
   .scroll figcaption{position:sticky;left:0;padding:0 var(--side);width:100vw}
   .scroll .sheet.flat{width:1150px}
+  .wide{margin-inline:calc(-1*var(--side));padding-inline:var(--side)}
   .work .scroll{overflow:visible;margin:0}
   .work .scroll .sheet{width:auto;margin:0}
   footer nav{margin:0;width:100%}

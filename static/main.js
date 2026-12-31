@@ -21,6 +21,15 @@ for (const a of document.querySelectorAll(".video")) a.addEventListener("click",
   box.append(frame); a.replaceWith(box); frame.focus();
 });
 
+// A technical sheet grows to its full size around the point that was tapped.
+for (const s of document.querySelectorAll(".wide .sheet")) s.addEventListener("click", (e) => {
+  const r = s.getBoundingClientRect(), box = s.parentElement, x = e.detail ? (e.clientX - r.left) / r.width : 0, y = e.detail ? (e.clientY - r.top) / r.height : 0;
+  s.setAttribute("aria-pressed", s.getAttribute("aria-pressed") !== "true");
+  const n = s.getBoundingClientRect();
+  box.scrollLeft = x * n.width - box.clientWidth / 2;
+  if (e.detail) scrollBy({ top: n.top + y * n.height - e.clientY, behavior: "instant" });
+});
+
 // The works are hard to copy. A page cannot forbid screenshots, but it can
 // blur its pictures when a screenshot tool takes over or its keys are pressed.
 // Phones tell a page nothing, so there only saving a picture is stopped.
