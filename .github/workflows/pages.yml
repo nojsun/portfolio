@@ -1,4 +1,4 @@
-# Builds the site (Rust → dist/) and publishes it to GitHub Pages on every push to main.
+# Publishes site/ to GitHub Pages on every push to main.
 #
 # One-time setup in the repo: Settings → Pages → Build and deployment →
 # Source: "GitHub Actions".
@@ -24,21 +24,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dtolnay/rust-toolchain@stable
-
-      - uses: Swatinem/rust-cache@v2
-
-      - name: Test
-        run: cargo test
-
-      - name: Build site
-        run: cargo run --release
-
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
 
   deploy:
     needs: build
