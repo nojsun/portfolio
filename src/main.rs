@@ -9,6 +9,7 @@
 //! Links are relative, so it works at a domain root and under `/portfolio/`.
 
 mod gallery;
+mod glb;
 mod model;
 mod pages;
 mod plan;
@@ -127,6 +128,18 @@ fn main() -> Res<()> {
     // Work from the project folder, wherever this is run from.
     std::env::set_current_dir(env!("CARGO_MANIFEST_DIR"))?;
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if let [flag, file, name] = args.as_slice()
+        && flag == "--import"
+    {
+        let models = glb::import(&fs::read(file).map_err(|e| format!("{file}: {e}"))?)?;
+        for (m, end) in models.iter().zip(["", "-outside"]) {
+            let (to, bytes) = (format!("content/models/{name}{end}.bin"), m.to_bytes());
+            fs::create_dir_all("content/models")?;
+            fs::write(&to, &bytes)?;
+            println!("{to}: {} KB", bytes.len() / 1000);
+        }
+        return Ok(());
+    }
     build()?;
     if args.first().map(String::as_str) == Some("--serve") {
         serve(args.get(1).and_then(|p| p.parse().ok()).unwrap_or(8080))?;

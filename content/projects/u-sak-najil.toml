@@ -1,0 +1,66 @@
+# Never add the site, the lot or the client: this repository is public.
+# Its pictures were recoloured for this site from Studio K'ak's drawings.
+
+section = "architecture"
+order = 1
+year = "2026"
+title = "U sak najil"
+kind = { es = "Casa modular de dos plantas", en = "Modular two-storey house" }
+summary = { es = "Una casa de ladrillo, estuco y madera para el clima cálido y húmedo de Paraguay.", en = "A house of brick, stucco and wood for the warm, humid climate of Paraguay." }
+cover = "images/u-sak-najil/south.webp"
+building = "u-sak-najil"
+lowest_cut = 1.4
+facts = [
+  { label = { es = "Estudio", en = "Studio" }, value = "Studio K'ak'", url = "https://www.instagram.com/studio.kak1/" },
+  { label = { es = "Etapa", en = "Stage" }, value = { es = "Anteproyecto", en = "Preliminary design" } },
+  { label = { es = "Superficie construida", en = "Built area" }, value = { es = "367 m², con cochera", en = "367 m², garage included" } },
+  { label = { es = "Programa", en = "Brief" }, value = { es = "Tres recámaras, biblioteca, taller, estudio y sala de entrenamiento", en = "Three bedrooms, a library, a workshop, a studio and a training room" } },
+]
+
+[body]
+es = """
+La casa se reparte en tres volúmenes con techos de teja y aleros anchos. Las recámaras quedan arriba, en el volumen de dos plantas. El estudio y la sala de entrenamiento ocupan un pabellón aparte, unido por una galería cubierta.
+
+En el centro, la sala, el comedor y la cocina comparten un solo espacio bajo la estructura de madera, con una linterna que trae luz desde el techo. Todo se abre al norte, hacia la terraza con pérgola y el estanque.
+"""
+en = """
+The house is split into three volumes with tiled roofs and wide eaves. The bedrooms are upstairs, in the two-storey volume. The studio and the training room have a pavilion of their own, joined by a covered gallery.
+
+At the center, living, dining and kitchen share one space under the timber structure, with a lantern that brings light in from the roof. It all opens north, to the terrace with its pergola and the pond.
+"""
+
+[[pieces]]
+image = "images/u-sak-najil/street.webp"
+title = { es = "Desde el sur", en = "From the south" }
+
+[[pieces]]
+image = "images/u-sak-najil/garden.webp"
+title = { es = "Terraza norte y estanque", en = "North terrace and pond" }
+
+[[pieces]]
+image = "images/u-sak-najil/living.webp"
+title = { es = "Comedor y sala", en = "Dining and living" }
+
+[[drawings]]
+image = "images/u-sak-najil/plan-0.webp"
+title = { es = "Planta baja", en = "Ground floor" }
+
+[[drawings]]
+image = "images/u-sak-najil/plan-1.webp"
+title = { es = "Planta alta", en = "Upper floor" }
+
+[[drawings]]
+image = "images/u-sak-najil/south.webp"
+title = { es = "Fachada sur", en = "South elevation" }
+
+[[drawings]]
+image = "images/u-sak-najil/north.webp"
+title = { es = "Fachada norte", en = "North elevation" }
+
+[[drawings]]
+image = "images/u-sak-najil/east.webp"
+title = { es = "Fachada oriente", en = "East elevation" }
+
+[[drawings]]
+image = "images/u-sak-najil/west.webp"
+title = { es = "Fachada poniente", en = "West elevation" }

@@ -27,6 +27,11 @@ pub enum Paint {
     Deck,
     Glass,
     White,
+    Wood,
+    Tile,
+    Ink,
+    /// Never outlined.
+    Grass,
 }
 
 pub type P3 = [f64; 3];
@@ -67,6 +72,25 @@ impl Mesh {
         }
         for i in 1..corners.len() as u32 - 1 {
             self.idx.extend([first, first + i, first + i + 1]);
+        }
+    }
+
+    pub fn triangle(&mut self, corners: [P3; 3], normals: [P3; 3], paint: Paint, loose: bool) {
+        self.smooth_face(&corners, &normals, paint, loose);
+    }
+
+    pub fn bounds(&self) -> [P3; 2] {
+        let side = |k: usize| self.pos.iter().fold((f64::MAX, f64::MIN), |(a, b), p| (a.min(p[k]), b.max(p[k])));
+        let [x, y, z] = [side(0), side(1), side(2)];
+        [[x.0, y.0, z.0], [x.1, y.1, z.1]]
+    }
+
+    /// Puts the middle of the model at the origin. Its height stays.
+    pub fn settle(&mut self) {
+        let [lo, hi] = self.bounds();
+        for p in &mut self.pos {
+            p[0] -= (lo[0] + hi[0]) / 2.0;
+            p[2] -= (lo[2] + hi[2]) / 2.0;
         }
     }
 
@@ -131,7 +155,26 @@ impl Mesh {
         }
     }
 
+    /// The file, each corner written once.
     pub fn to_bytes(&self) -> Vec<u8> {
+        let mut seen = HashMap::new();
+        let mut m = Mesh::default();
+        for i in &self.idx {
+            let i = *i as usize;
+            let (p, a) = (self.pos[i], self.attr[i]);
+            let key = (p.map(|v| (v * 2000.0).round() as i64), a.0, a.1, a.2.map(|v| (v * 127.0).round() as i8), self.rgb.get(i));
+            let at = *seen.entry(key).or_insert_with(|| {
+                m.pos.push(p);
+                m.attr.push(a);
+                m.rgb.extend(self.rgb.get(i));
+                m.pos.len() as u32 - 1
+            });
+            m.idx.push(at);
+        }
+        m.write()
+    }
+
+    fn write(&self) -> Vec<u8> {
         let max = self.pos.iter().flatten().fold(1.0, |m: f64, v| m.max(v.abs()));
         let scale = max / 32767.0;
         let mut o = b"AGUA".to_vec();

@@ -6,7 +6,7 @@ use crate::{
     version,
 };
 use serde::{Deserialize, de::DeserializeOwned};
-use std::{collections::BTreeMap, fmt::Write, fs};
+use std::{collections::BTreeMap, fmt::Write, fs, io::Write as _};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Lang {
@@ -56,11 +56,18 @@ struct Site {
     role: Text,
     description: Text,
     links: Vec<Link>,
+    /// The building at the top of the home page: a model's name, or "pavilion".
+    cover: String,
+    /// What it shows, for people who can't see it.
+    cover_label: Text,
+    /// A link under the heading of a section on the home page.
+    #[serde(default)]
+    section_links: BTreeMap<Section, Link>,
 }
 
 #[derive(Deserialize)]
 struct Link {
-    label: String,
+    label: Text,
     url: String,
 }
 
@@ -111,6 +118,16 @@ struct Project {
     plan: Option<String>,
     #[serde(default)]
     pieces: Vec<Piece>,
+    /// Plans and elevations that come as pictures on white.
+    #[serde(default)]
+    drawings: Vec<Piece>,
+    /// A YouTube video: the letters after `v=` in its address.
+    video: Option<String>,
+    /// A whole building, `content/models/<name>.bin`, made by `--import`.
+    building: Option<String>,
+    /// How high its lowest cut is, in metres.
+    #[serde(default = "table")]
+    lowest_cut: f64,
     /// A 3D model, `content/models/<name>.obj`.
     model: Option<String>,
     /// Its picture for the home page, a path in `static/`.
@@ -130,10 +147,15 @@ impl From<String> for Cover {
     }
 }
 
+fn table() -> f64 {
+    0.5
+}
+
 #[derive(Deserialize)]
 struct Fact {
     label: Text,
     value: Text,
+    url: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -172,9 +194,12 @@ fn projects() -> Res<Vec<Project>> {
             return Err(format!("{path}: file names use only a-z, 0-9 and -").into());
         }
         let mut p: Project = read(path)?;
+        if p.video.iter().any(|v| v.is_empty() || !v.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')) {
+            return Err(format!("{path}: video is only the letters after v= in the address").into());
+        }
         p.slug = slug.into();
         let cover = p.cover.iter_mut().map(|c| (&c.image, &mut c.size));
-        for (image, size) in p.pieces.iter_mut().map(|q| (&q.image, &mut q.size)).chain(cover) {
+        for (image, size) in p.pieces.iter_mut().chain(&mut p.drawings).map(|q| (&q.image, &mut q.size)).chain(cover) {
             let file = format!("static/{image}");
             let s = imagesize::size(&file).map_err(|e| format!("{path}: {file}: {e}"))?;
             *size = (s.width, s.height);
@@ -183,6 +208,18 @@ fn projects() -> Res<Vec<Project>> {
     }
     all.sort_by(|a, b| (a.section, a.order, &a.slug).cmp(&(b.section, b.order, &b.slug)));
     Ok(all)
+}
+
+fn building(name: &str) -> Res<Vec<u8>> {
+    let file = format!("content/models/{name}.bin");
+    fs::read(&file).map_err(|e| format!("{file}: {e}").into())
+}
+
+/// Models travel compressed; GitHub Pages would send them as they are.
+fn pack(bytes: &[u8]) -> Res<Vec<u8>> {
+    let mut z = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best());
+    z.write_all(bytes)?;
+    Ok(z.finish()?)
 }
 
 fn esc(s: &str) -> String {
@@ -230,7 +267,7 @@ impl Frame<'_> {
             s => s,
         };
         let nav: String = self.sections.iter().map(|s| format!(r#"<a href="{}#{}">{}</a>"#, self.to(""), s.id(), s.name(l))).collect();
-        let links: String = site.links.iter().map(|k| format!(r#"<a href="{}" rel="me">{}</a>"#, esc(&k.url), esc(&k.label))).collect();
+        let links: String = site.links.iter().map(|k| format!(r#"<a href="{}" rel="me">{}</a>"#, esc(&k.url), k.label.get(l))).collect();
         format!(
             r##"<!DOCTYPE html>
 <html lang="{lang}">
@@ -329,19 +366,23 @@ fn sheets(slug: &str, plan: &plan::Plan, l: Lang, made: &mut Made) -> Res<Sheets
 pub fn write(made: &mut Made) -> Res<()> {
     let site: Site = read("content/site.toml")?;
     let all = projects()?;
-    made.insert("models/pavilion.bin".into(), model::pavilion().to_bytes());
+    let cover = if site.cover == "pavilion" { model::pavilion().to_bytes() } else { building(&format!("{}-outside", site.cover))? };
+    made.insert("models/cover.bin".into(), pack(&cover)?);
 
     let mut plans = BTreeMap::new();
     for p in &all {
         if let Some(name) = &p.plan {
             let plan = plan::load(name)?;
-            made.insert(format!("models/{}.bin", p.slug), plan::solid::build(&plan).to_bytes());
+            made.insert(format!("models/{}.bin", p.slug), pack(&plan::solid::build(&plan).to_bytes())?);
             plans.insert(&p.slug, plan);
+        }
+        if let Some(name) = &p.building {
+            made.insert(format!("models/{}.bin", p.slug), pack(&building(name)?)?);
         }
         if let Some(name) = &p.model {
             let file = format!("content/models/{name}.obj");
             let mesh = fs::read_to_string(&file).map_err(Into::into).and_then(|t| model::obj(&t)).map_err(|e| format!("{file}: {e}"))?;
-            made.insert(format!("models/{}.bin", p.slug), mesh.to_bytes());
+            made.insert(format!("models/{}.bin", p.slug), pack(&mesh.to_bytes())?);
         }
     }
     let sections: Vec<Section> = SECTIONS.into_iter().filter(|s| all.iter().any(|p| p.section == *s)).collect();
@@ -371,8 +412,8 @@ fn home(f: &Frame, all: &[Project], drawn: &BTreeMap<&str, Sheets>) -> String {
     let mut b = format!(
         r#"<section class="hero">{}<h1>{name}</h1><p class="hint"><span class="mouse">{}</span><span class="touch">{}</span></p></section>"#,
         f.stage(
-            "models/pavilion.bin",
-            l.pick("Ilustración de un pequeño pabellón art déco frente a un sol rojo", "Illustration of a small art deco pavilion in front of a red sun"),
+            "models/cover.bin",
+            &f.site.cover_label.get(l),
             r#"data-scene="hero""#
         ),
         l.pick("Mueve el ratón para pintar. Arrastra para girar.", "Move the mouse to paint. Drag to turn."),
@@ -380,14 +421,18 @@ fn home(f: &Frame, all: &[Project], drawn: &BTreeMap<&str, Sheets>) -> String {
     );
     for &s in f.sections {
         let _ = write!(b, r#"<section class="band" id="{}"><h2>{}</h2>"#, s.id(), s.name(l));
+        if let Some(k) = f.site.section_links.get(&s) {
+            let _ = write!(b, r#"<p class="follow"><a href="{}">{}</a></p>"#, esc(&k.url), k.label.get(l));
+        }
         for p in all.iter().filter(|p| p.section == s) {
             let cover = p.cover.as_ref().map(|c| format!(r#"<img class="cover" src="{}" width="{}" height="{}" alt="" loading="lazy" decoding="async">"#, f.file(&c.image), c.size.0, c.size.1));
             let picture = match (drawn.get(p.slug.as_str()), p.pieces.first()) {
+                _ if cover.is_some() => cover.unwrap_or_default(),
                 (Some(d), _) => f.sheet(&d.elevation.0, &d.elevation.1, ""),
                 (_, Some(_)) => {
                     f.gallery(&p.pieces[..p.pieces.len().min(4)], [4.0, 4.0, 1.8], false)
                 }
-                _ => cover.unwrap_or_default(),
+                _ => String::new(),
             };
             let line = p.kind.iter().chain(&p.summary).map(|t| format!("<p>{}</p>", t.get(l))).collect::<String>();
             let soon = if is_empty(p) { format!("<p>{}</p>", soon(l)) } else { String::new() };
@@ -399,7 +444,7 @@ fn home(f: &Frame, all: &[Project], drawn: &BTreeMap<&str, Sheets>) -> String {
 }
 
 fn is_empty(p: &Project) -> bool {
-    p.plan.is_none() && p.pieces.is_empty() && p.model.is_none()
+    p.plan.is_none() && p.pieces.is_empty() && p.model.is_none() && p.building.is_none()
 }
 
 fn soon(l: Lang) -> &'static str {
@@ -415,22 +460,30 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
         let _ = write!(b, "<p>{kind}</p>");
     }
     b.push_str("</div>");
-    if drawn.is_some() || p.model.is_some() {
+    let solid = drawn.is_some() || p.building.is_some();
+    if solid || p.model.is_some() {
         // Buildings can be cut open; other things only turn.
-        let (scene, cut) = if drawn.is_some() {
-            (r#"data-cut="cut""#, format!(r#"<label for="cut">{}</label><input id="cut" type="range" min="0" max="100" value="100">"#, l.pick("Altura de corte", "Cut height")))
+        let (scene, cut) = if solid {
+            (format!(r#"data-cut="cut" data-low="{}""#, p.lowest_cut), format!(r#"<label for="cut">{}</label><input id="cut" type="range" min="0" max="100" value="100">"#, l.pick("Altura de corte", "Cut height")))
         } else {
-            (r#"data-scene="thing""#, String::new())
+            (r#"data-scene="thing""#.into(), String::new())
         };
         let _ = write!(
             b,
             r#"<section class="model">{}<div class="tools">{cut}<p>{}</p></div><p class="fail" hidden>{}</p></section>"#,
-            f.stage(&format!("models/{}.bin", p.slug), &format!("{} {title}", l.pick("Modelo 3D de", "3D model of")), scene),
+            f.stage(&format!("models/{}.bin", p.slug), &format!("{} {title}", l.pick("Modelo 3D de", "3D model of")), &scene),
             l.pick("Arrastra el modelo para girarlo.", "Drag the model to turn it."),
             l.pick("Este navegador no pudo abrir el modelo 3D.", "This browser could not open the 3D model."),
         );
     }
-    let facts: String = p.facts.iter().map(|x| format!("<div><dt>{}</dt><dd>{}</dd></div>", x.label.get(l), x.value.get(l))).collect();
+    let facts: String = p
+        .facts
+        .iter()
+        .map(|x| {
+            let value = x.url.as_ref().map_or_else(|| x.value.get(l), |u| format!(r#"<a href="{}">{}</a>"#, esc(u), x.value.get(l)));
+            format!("<div><dt>{}</dt><dd>{value}</dd></div>", x.label.get(l))
+        })
+        .collect();
     let body = p.body.as_ref().map_or(String::new(), |t| paragraphs(t.raw(l)));
     if !body.is_empty() || !facts.is_empty() {
         let _ = write!(b, r#"<section class="band text"><div>{body}</div><dl>{facts}</dl></section>"#);
@@ -448,8 +501,34 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
         b.push_str(&f.sheet(&d.elevation.0, &d.elevation.1, &format!("{}. {assumed}", l.pick("Alzado a la calle", "Street elevation"))));
         let _ = write!(b, r#"</section><section class="band areas"><h2>{}</h2>{}</section>"#, l.pick("Superficies", "Areas"), d.schedule);
     }
+    if let Some(id) = &p.video {
+        // YouTube loads only once someone asks for it; main.js swaps it in.
+        let poster = p.pieces.first().map(|q| format!(r#"<img src="{}" width="{}" height="{}" alt="" loading="lazy" decoding="async">"#, f.file(&q.image), q.size.0, q.size.1));
+        let _ = write!(
+            b,
+            r#"<section class="band pieces"><a class="video" href="https://www.youtube.com/watch?v={id}" data-video="{id}" data-title="{title}">{}<span>{}</span></a></section>"#,
+            poster.unwrap_or_default(),
+            l.pick("Ver el video", "Watch the video"),
+        );
+    }
     if !p.pieces.is_empty() {
         let _ = write!(b, r#"<section class="band pieces">{}</section>"#, f.gallery(&p.pieces, [2.0, 1.8, 1.0], true));
+    }
+    if !p.drawings.is_empty() {
+        let _ = write!(b, r#"<section class="band drawings"><h2>{}</h2>"#, l.pick("Planos", "Drawings"));
+        for q in &p.drawings {
+            let t = q.title.get(l);
+            let _ = write!(
+                b,
+                r#"<figure{}><div class="sheet flat"><img src="{}" width="{}" height="{}" alt="{t}" loading="lazy" decoding="async"></div><figcaption>{t}</figcaption></figure>"#,
+                // Plans have words to read, so phones scroll them; a long elevation reads whole.
+                if q.size.0 > 2 * q.size.1 { "" } else { r#" class="scroll""# },
+                f.file(&q.image),
+                q.size.0,
+                q.size.1
+            );
+        }
+        b.push_str("</section>");
     }
     if is_empty(p) {
         let _ = write!(b, r#"<section class="band"><p>{}</p></section>"#, soon(l));
