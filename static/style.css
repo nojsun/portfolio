@@ -177,5 +177,4 @@ footer nav{margin-left:auto}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 img,.sheet,.stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.veiled :is(img,.sheet svg,.stage){filter:blur(26px)}
 @media print{img,.sheet,.stage{display:none!important}}
