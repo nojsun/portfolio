@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! "AGUA"  u32 vertices  u32 indices  f32 scale (metres per position unit)
-//! vertex: i16 x, y, z   u8 paint   u8 loose (2: never cut)   i8 normal x, y, z   0
+//! vertex: i16 x, y, z   u8 paint   u8 loose (2, 3: around, never cut)   i8 normal x, y, z   0
 //! index:  u16, or u32 with more than 65,536 vertices
 //! colour: u8 red, green, blue for each vertex, only if the model has its own
 //! ```
@@ -94,9 +94,10 @@ impl Mesh {
         self.pos.len()
     }
 
-    /// Marks everything from a corner on as surroundings, which are never cut.
-    pub fn keep_whole(&mut self, from: usize) {
-        self.attr[from..].iter_mut().for_each(|a| a.1 = 2);
+    /// Marks everything from a corner on as surroundings, which are never cut:
+    /// 3 for their buildings, 2 for all else. What is marked already stays.
+    pub fn surround(&mut self, from: usize, mark: u8) {
+        self.attr[from..].iter_mut().filter(|a| a.1 < 2).for_each(|a| a.1 = mark);
     }
 
     /// Puts the middle of the model at the origin. Its height stays.
