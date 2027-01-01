@@ -55,6 +55,70 @@ did = [
   { es = "Piezas para redes sociales, promoción y recursos educativos.", en = "Visuals for social media, marketing and educational resources." },
 ]
 
+# From LinkedIn, pasted by hand: it cannot be read from here.
+[[projects]]
+place = "Mati Mati | Buul"
+role = { es = "Juego maya de mesa", en = "Traditional Maya board game" }
+when = { es = "Octubre de 2026 – presente", en = "October 2026 – present" }
+url = "https://nojsun.github.io/matimati/buul/"
+did = [
+  { es = "Versión digital del juego tradicional maya buul, con granos de maíz como dados.", en = "Digital version of the traditional Maya board game buul, with maize grains as dice." },
+  { es = "Se juega contra bots o con amigos en línea.", en = "Playable against bots or friends online." },
+  { es = "Diseño de juego y preservación de la lengua y la cultura.", en = "Game design, and preservation of language and culture." },
+]
+
+[[projects]]
+place = "Mati Mati | Chinamitl"
+role = { es = "Explorador 3D interactivo de una chinampa", en = "Interactive 3D explorer of a chinampa" }
+url = "https://nojsun.github.io/matimati/chinamitl/"
+did = [
+  { es = "Muestra capa por capa cómo las chinampas formaron Mexiko-Tenochtitlan, con terminología en náhuatl.", en = "Shows layer by layer how chinampas formed Mexiko-Tenochtitlan, with Nahuatl terminology." },
+]
+
+[[projects]]
+place = "Mati Mati | Conjugador"
+role = { es = "Conjugador de verbos para lenguas indígenas", en = "Verb conjugator for Indigenous languages" }
+url = "https://nojsun.github.io/matimati/conjugator/"
+did = [
+  { es = "Se elige una lengua, se escribe un verbo y se ven sus formas por persona y tiempo.", en = "Choose a language, enter a verb and see its forms by person and tense." },
+]
+
+[[projects]]
+place = "Mati Mati | Epi-Olmec"
+role = { es = "Herramienta de escritura epiolmeca", en = "Epi-Olmec writing tool" }
+url = "https://nojsun.github.io/matimati/epi-olmec/"
+did = [
+  { es = "Convierte texto en letras latinas a signos silábicos epiolmecas.", en = "Converts text in Latin letters into Epi-Olmec syllabic signs." },
+  { es = "Opciones de estilo y color, descarga en PNG y fuentes.", en = "Style and colour options, PNG download and fonts." },
+]
+
+[[projects]]
+place = "Mati Mati | Revista Mati Mati"
+role = { es = "Revista digital", en = "Digital magazine" }
+url = "https://nojsun.github.io/matimati/"
+did = [
+  { es = "Explica palabras, historias y conceptos de lenguas indígenas.", en = "Explains words, stories and concepts from Indigenous languages." },
+  { es = "Edición, investigación y diseño de contenido.", en = "Editorial work, research and content design." },
+]
+
+[[projects]]
+place = "Mati Mati | Instagram"
+role = { es = "Comunidad sobre lenguas minoritarias", en = "Community on minority languages" }
+did = [
+  { es = "Palabra del día, datos y carruseles educativos.", en = "Word of the day, facts and educational carousels." },
+  { es = "El carrusel más visto llegó a 5,780 vistas.", en = "The top carousel reached 5,780 views." },
+]
+
+[[projects]]
+place = "Studio Tecuanis"
+role = { es = "Traducción y diseño de contenido digital", en = "Translation and digital content design" }
+when = { es = "Abril de 2022 – septiembre de 2026", en = "April 2022 – September 2026" }
+did = [
+  { es = "Campaña en redes sociales para Reels y TikTok.", en = "Social media campaign for Reels and TikTok." },
+  { es = "Foro sobre mitología y cultura mexica en español, inglés y náhuatl.", en = "Forum on Mexica mythology and culture in Spanish, English and Nahuatl." },
+  { es = "Traducción y adaptación de contenido educativo.", en = "Translation and localization of educational content." },
+]
+
 [[studies]]
 place = "Universidad Insurgentes"
 role = { es = "Licenciatura en Arquitectura, titulación en proceso", en = "Bachelor of Architecture, degree certificate in progress" }
