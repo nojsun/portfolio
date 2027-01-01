@@ -204,6 +204,8 @@ struct Piece {
     title: Text,
     note: Option<Text>,
     year: Option<String>,
+    /// The discipline a technical sheet is folded under.
+    group: Option<Text>,
 }
 
 impl Project {
@@ -624,17 +626,33 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
             l.pick("Planos técnicos", "Technical drawings"),
             l.pick("Preliminares, no aptos para construcción. Toca una lámina para ampliarla.", "Preliminary, not for construction, and labelled in Spanish. Tap a sheet to enlarge it."),
         );
+        let mut open = String::new();
         for q in &p.technical {
             let t = q.title.get(l);
-            // A folded sheet is not downloaded until it is opened.
+            let group = q.group.as_ref().map_or_else(String::new, |g| g.get(l));
+            if group != open {
+                if !open.is_empty() {
+                    b.push_str("</details>");
+                }
+                if !group.is_empty() {
+                    let n = p.technical.iter().filter(|o| o.group.as_ref().is_some_and(|g| g.get(l) == group)).count();
+                    let _ = write!(b, r#"<details class="group"><summary>{group} ({n})</summary>"#);
+                }
+                open = group;
+            }
+            // A folded sheet is not downloaded until it is opened. Opened up, it takes its own full size.
             let _ = write!(
                 b,
-                r#"<details><summary>{t}</summary><div class="wide"><button class="sheet flat" type="button" aria-pressed="false" aria-label="{}: {t}"><img src="{}" width="{}" height="{}" alt="" loading="lazy" decoding="async"></button></div></details>"#,
+                r#"<details><summary>{t}</summary><div class="wide"><button class="sheet flat" style="--full:{}px" type="button" aria-pressed="false" aria-label="{}: {t}"><img src="{}" width="{}" height="{}" alt="" loading="lazy" decoding="async"></button></div></details>"#,
+                q.size.0.max(2000),
                 l.pick("Ampliar", "Enlarge"),
                 f.file(&q.image),
                 q.size.0,
                 q.size.1
             );
+        }
+        if !open.is_empty() {
+            b.push_str("</details>");
         }
         b.push_str("</section>");
     }
