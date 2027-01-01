@@ -71,6 +71,35 @@ struct Link {
     url: String,
 }
 
+/// The page "My experience", from `content/experience.toml`.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Experience {
+    summary: Text,
+    jobs: Vec<Stay>,
+    /// Shown once there are some.
+    #[serde(default)]
+    projects: Vec<Stay>,
+    studies: Vec<Stay>,
+    skills: Vec<Fact>,
+}
+
+/// A job, a project or a degree.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Stay {
+    place: Text,
+    role: Option<Text>,
+    #[serde(rename = "where")]
+    at: Option<Text>,
+    when: Option<Text>,
+    url: Option<String>,
+    #[serde(default)]
+    did: Vec<Text>,
+}
+
+const EXPERIENCE: &str = "experience/";
+
 #[derive(Deserialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 #[serde(rename_all = "lowercase")]
 enum Section {
@@ -131,6 +160,9 @@ struct Project {
     /// How high its lowest cut is, in metres.
     #[serde(default = "table")]
     lowest_cut: f64,
+    /// Whether the model brings a piece of city, which needs a wider view.
+    #[serde(default)]
+    city: bool,
     /// A 3D model, `content/models/<name>.obj`.
     model: Option<String>,
     /// Its picture for the home page, a path in `static/`.
@@ -221,7 +253,7 @@ fn building(name: &str) -> Res<Vec<u8>> {
 /// Models travel compressed; GitHub Pages would send them as they are.
 fn pack(bytes: &[u8]) -> Res<Vec<u8>> {
     let mut z = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best());
-    z.write_all(bytes)?;
+    z.write_all(&model::thread(bytes))?;
     Ok(z.finish()?)
 }
 
@@ -270,6 +302,8 @@ impl Frame<'_> {
             s => s,
         };
         let nav: String = self.sections.iter().map(|s| format!(r#"<a href="{}#{}">{}</a>"#, self.to(""), s.id(), s.name(l))).collect();
+        let here = if self.path == EXPERIENCE { r#" aria-current="page""# } else { "" };
+        let nav = format!(r#"{nav}<a href="{}"{here}>{}</a>"#, self.to(EXPERIENCE), my_experience(l));
         let links: String = site.links.iter().map(|k| format!(r#"<a href="{}" rel="me">{}</a>"#, esc(&k.url), k.label.get(l))).collect();
         format!(
             r##"<!DOCTYPE html>
@@ -389,6 +423,7 @@ pub fn write(made: &mut Made) -> Res<()> {
         }
     }
     let sections: Vec<Section> = SECTIONS.into_iter().filter(|s| all.iter().any(|p| p.section == *s)).collect();
+    let past: Experience = read("content/experience.toml")?;
     let mut pages = Vec::new();
     for l in [Es, En] {
         let mut drawn = BTreeMap::new();
@@ -402,6 +437,8 @@ pub fn write(made: &mut Made) -> Res<()> {
             let f = Frame { site: &site, lang: l, path: &path, sections: &sections, made };
             pages.push((format!("{}{path}index.html", l.prefix()), project(&f, p, drawn.get(p.slug.as_str()))));
         }
+        let f = Frame { site: &site, lang: l, path: EXPERIENCE, sections: &sections, made };
+        pages.push((format!("{}{EXPERIENCE}index.html", l.prefix()), experience(&f, &past)));
         let f = Frame { site: &site, lang: l, path: "", sections: &sections, made };
         pages.push((format!("{}index.html", l.prefix()), home(&f, &all, &drawn)));
     }
@@ -447,6 +484,33 @@ fn home(f: &Frame, all: &[Project], drawn: &BTreeMap<&str, Sheets>) -> String {
     f.page("", &f.site.description.get(l), &b)
 }
 
+fn my_experience(l: Lang) -> &'static str {
+    l.pick("Mi experiencia", "My experience")
+}
+
+fn experience(f: &Frame, e: &Experience) -> String {
+    let l = f.lang;
+    let mut b = format!(r#"<div class="band head"><h1>{}</h1></div>"#, my_experience(l));
+    for (name, stays) in [(l.pick("Trabajo", "Work"), &e.jobs), (l.pick("Proyectos", "Projects"), &e.projects), (l.pick("Estudios", "Education"), &e.studies)] {
+        if stays.is_empty() {
+            continue;
+        }
+        let _ = write!(b, r#"<section class="band past"><h2>{name}</h2>"#);
+        for s in stays {
+            let place = s.url.as_ref().map_or_else(|| s.place.get(l), |u| format!(r#"<a href="{}">{}</a>"#, esc(u), s.place.get(l)));
+            let side: String = s.when.iter().chain(&s.at).map(|t| format!("<p>{}</p>", t.get(l))).collect();
+            let role = s.role.as_ref().map_or(String::new(), |t| format!(r#"<p class="role">{}</p>"#, t.get(l)));
+            let did: String = s.did.iter().map(|t| format!("<li>{}</li>", t.get(l))).collect();
+            let did = if did.is_empty() { did } else { format!("<ul>{did}</ul>") };
+            let _ = write!(b, "<article><div>{side}</div><div><h3>{place}</h3>{role}{did}</div></article>");
+        }
+        b.push_str("</section>");
+    }
+    let skills: String = e.skills.iter().map(|x| format!("<div><dt>{}</dt><dd>{}</dd></div>", x.label.get(l), x.value.get(l))).collect();
+    let _ = write!(b, r#"<section class="band past"><h2>{}</h2><dl>{skills}</dl></section>"#, l.pick("Herramientas e idiomas", "Tools and languages"));
+    f.page(my_experience(l), &e.summary.get(l), &b)
+}
+
 fn is_empty(p: &Project) -> bool {
     p.plan.is_none() && p.pieces.is_empty() && p.model.is_none() && p.building.is_none()
 }
@@ -468,7 +532,7 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
     if solid || p.model.is_some() {
         // Buildings can be cut open; other things only turn.
         let (scene, cut) = if solid {
-            (format!(r#"data-cut="cut" data-low="{}""#, p.lowest_cut), format!(r#"<label for="cut">{}</label><input id="cut" type="range" min="0" max="100" value="100">"#, l.pick("Altura de corte", "Cut height")))
+            (format!(r#"data-cut="cut" data-low="{}"{}"#, p.lowest_cut, if p.city { r#" data-scene="city" data-focus="focus""# } else { "" }), format!(r#"<label for="cut">{}</label><input id="cut" type="range" min="0" max="100" value="100">"#, l.pick("Altura de corte", "Cut height")) + &if p.city { format!(r#"<button id="focus" type="button" aria-pressed="false">{}</button>"#, l.pick("Ver solo el edificio", "Focus on the building")) } else { String::new() })
         } else {
             (r#"data-scene="thing""#.into(), String::new())
         };
@@ -527,8 +591,8 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
             let _ = write!(
                 b,
                 r#"<figure{}><div class="sheet flat"><img src="{}" width="{}" height="{}" alt="{t}" loading="lazy" decoding="async"></div><figcaption>{t}</figcaption></figure>"#,
-                // Plans have words to read, so phones scroll them; a long elevation reads whole.
-                if q.size.0 > 2 * q.size.1 { "" } else { r#" class="scroll""# },
+                // Plans have words to read, so phones scroll them; a long elevation or a tall section reads whole.
+                if q.size.0 > 2 * q.size.1 || q.size.1 > q.size.0 * 5 / 4 { "" } else { r#" class="scroll""# },
                 f.file(&q.image),
                 q.size.0,
                 q.size.1
@@ -607,7 +671,7 @@ mod tests {
             }
         }
         assert!(seen > 40);
-        for p in ["design/epigraphy/index.html", "en/design/epigraphy/index.html", "architecture/sak-najil/index.html"] {
+        for p in ["design/epigraphy/index.html", "en/design/epigraphy/index.html", "architecture/sak-najil/index.html", "en/architecture/oox-okom/index.html", "experience/index.html", "en/experience/index.html"] {
             assert!(made.contains_key(p), "{p}");
         }
     }
@@ -616,7 +680,7 @@ mod tests {
     fn private_details_stay_out() {
         for (path, bytes) in site().iter().filter(|(p, _)| p.ends_with(".html")) {
             let html = std::str::from_utf8(bytes).unwrap();
-            for word in ["Calle ", "Lote", "FOS", "FOT", "@"] {
+            for word in ["Calle ", "Lote", "FOS", "FOT", "@", "+52"] {
                 assert!(!html.contains(word), "{path} shows {word}");
             }
         }

@@ -1,0 +1,116 @@
+# Never add the site, the lot or the client: this repository is public.
+# Its plans were cropped and recoloured for this site from Studio K'ak's sheets.
+
+section = "architecture"
+order = 2
+year = "2027"
+title = "Óoxp'éel okom"
+kind = { es = "Conjunto Maya Revival de usos mixtos", en = "Maya Revival mixed-use complex" }
+summary = { es = "Tres torres de piedra unidas por un anillo alrededor de un jardín redondo.", en = "Three stone towers joined by a ring around a round garden." }
+cover = "images/oox-okom/aerial-view.webp"
+building = "oox-okom"
+lowest_cut = 0.3
+city = true
+facts = [
+  { label = { es = "Estudio", en = "Studio" }, value = "Studio K'ak'", url = "https://www.instagram.com/studio.kak1/" },
+  { label = { es = "Etapa", en = "Stage" }, value = { es = "Anteproyecto", en = "Preliminary design" } },
+  { label = { es = "Torres", en = "Towers" }, value = { es = "Una de 16 niveles y dos de 12", en = "One of 16 levels and two of 12" } },
+  { label = { es = "Superficie construida", en = "Built area" }, value = { es = "17,622 m², sin sótano ni terrazas", en = "17,622 m², without basement or terraces" } },
+  { label = { es = "Programa", en = "Brief" }, value = { es = "Comercio, oficinas, 32 viviendas de un nivel y 12 lofts", en = "Shops, offices, 32 one-level homes and 12 lofts" } },
+]
+
+[body]
+es = """
+Tres torres se reparten alrededor de un jardín redondo con una fuente al centro. Un anillo las une: abajo es una arcada abierta, en el segundo nivel una galería pública con tiendas, y su azotea es una terraza plantada para quienes viven ahí.
+
+Cada torre se angosta al subir, de 26 a 22 metros de ancho. Los arcos escalonados, las cornisas dentadas y los paneles de grecas vienen del Maya Revival. Las tiendas quedan abajo, las oficinas en los niveles 3 y 4, y las viviendas y los lofts arriba, con luz por tres lados.
+
+El modelo está a escala reducida. Las calles siguen una cuadrícula real simplificada; los edificios de alrededor son imaginados.
+"""
+en = """
+Three towers stand around a round garden with a fountain at its center. A ring joins them: an open arcade at ground level, a public gallery with shops on the second level, and on its roof a planted terrace for the residents.
+
+Each tower narrows as it rises, from 26 to 22 meters wide. The stepped arches, toothed cornices and fret panels come from Maya Revival. Shops are at the bottom, offices on levels 3 and 4, and homes and lofts above, with light from three sides.
+
+The model is shown at a reduced scale. The streets follow a real grid, simplified; the buildings around are imagined.
+"""
+
+[[pieces]]
+image = "images/oox-okom/dusk-view.webp"
+title = { es = "Al atardecer, desde la esquina", en = "At dusk, from the corner" }
+
+[[pieces]]
+image = "images/oox-okom/garden-view.webp"
+title = { es = "El jardín redondo y la torre alta", en = "The round garden and the tall tower" }
+
+[[pieces]]
+image = "images/oox-okom/axis-view.webp"
+title = { es = "Desde el sur", en = "From the south" }
+
+[[pieces]]
+image = "images/oox-okom/front-view.webp"
+title = { es = "Desde la calle", en = "From the street" }
+
+[[pieces]]
+image = "images/oox-okom/ground-view.webp"
+title = { es = "Arcos escalonados en la planta baja", en = "Stepped arches at ground level" }
+
+[[pieces]]
+image = "images/oox-okom/store-view.webp"
+title = { es = "Una de las tres tiendas del parque", en = "One of the three stores in the park" }
+
+[[pieces]]
+image = "images/oox-okom/facade-view.webp"
+title = { es = "Fachada de una torre", en = "Facade of a tower" }
+
+[[pieces]]
+image = "images/oox-okom/near-view.webp"
+title = { es = "Terrazas, bloques labrados y grecas", en = "Terraces, patterned blocks and frets" }
+
+[[pieces]]
+image = "images/oox-okom/crown-view.webp"
+title = { es = "Azoteas con cornisa dentada", en = "Roofs with their toothed cornice" }
+
+[[pieces]]
+image = "images/oox-okom/aerial-view.webp"
+title = { es = "Vista aérea", en = "Aerial view" }
+
+[[drawings]]
+image = "images/oox-okom/section.webp"
+title = { es = "Corte de las dos torres de 12 niveles", en = "Section of the two 12-level towers" }
+
+[[drawings]]
+image = "images/oox-okom/ground.webp"
+title = { es = "Nivel 1: comercio y accesos", en = "Level 1: shops and entrances" }
+
+[[drawings]]
+image = "images/oox-okom/tower-ground.webp"
+title = { es = "Nivel 1, una torre", en = "Level 1, one tower" }
+
+[[drawings]]
+image = "images/oox-okom/shops.webp"
+title = { es = "Nivel 2: comercio y galería", en = "Level 2: shops and gallery" }
+
+[[drawings]]
+image = "images/oox-okom/tower-shops.webp"
+title = { es = "Nivel 2, una torre", en = "Level 2, one tower" }
+
+[[drawings]]
+image = "images/oox-okom/homes.webp"
+title = { es = "Nivel 5: viviendas y terraza común", en = "Level 5: homes and shared terrace" }
+
+[[drawings]]
+image = "images/oox-okom/tower-homes.webp"
+title = { es = "Nivel 5, una torre", en = "Level 5, one tower" }
+
+[[drawings]]
+image = "images/oox-okom/home.webp"
+title = { es = "Vivienda de un nivel, 154 m²", en = "One-level home, 154 m²" }
+
+[[drawings]]
+image = "images/oox-okom/loft-low.webp"
+title = { es = "Loft, planta baja", en = "Loft, lower floor" }
+
+[[drawings]]
+image = "images/oox-okom/loft-high.webp"
+title = { es = "Loft, planta alta", en = "Loft, upper floor" }

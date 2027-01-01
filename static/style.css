@@ -56,6 +56,11 @@ dd a{margin:-9px 0}
 .tools{position:absolute;inset:auto var(--side) 14px;display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;pointer-events:none}
 .tools p{margin-left:auto}
 .tools input{width:min(280px,44vw);height:44px;margin:0;accent-color:var(--red);pointer-events:auto}
+.tools button{min-height:44px;padding:0 16px;border:1px solid var(--red);border-radius:22px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;pointer-events:auto}
+/* Over a city the words need paper under them */
+.model:has(#focus) .tools :is(label,p){padding:.15em .7em;margin-inline:-.7em;border-radius:1em;background:color-mix(in srgb,var(--paper) 86%,transparent)}
+.model:has(#focus) .tools p{margin-left:auto}
+.tools button[aria-pressed=true]{background:var(--red);color:var(--paper)}
 .fail{padding:20vh var(--side)}
 .text{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px clamp(32px,6vw,96px)}
 .text p{font-size:clamp(19px,1.8vw,22px);line-height:1.5;max-width:38em}
@@ -66,6 +71,18 @@ dt{font-size:16px}
 dd{font-weight:500}
 
 .cover{display:block;width:100%}
+
+/* My experience: dates on the left, what happened on the right */
+.past{padding-top:0}
+.past article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:6px clamp(24px,5vw,80px);margin-top:28px;padding-top:24px;border-top:1px solid var(--faint)}
+.past h2+article,.past h2+dl{margin-top:24px}
+.past h2+article{border-top:2px solid var(--red)}
+.past h3{font-size:clamp(26px,3vw,34px)}
+.role{margin-top:8px;font-weight:500}
+.past ul{margin:12px 0 0;padding-left:1.1em;max-width:60ch}
+.past li::marker{color:var(--red)}
+.past li+li{margin-top:4px}
+.top nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--red)}
 
 /* A video's picture, until it is played */
 .video{position:relative;display:block;aspect-ratio:16/9;background:var(--ink)}
@@ -143,8 +160,10 @@ footer nav{margin-left:auto}
   .head{padding-top:132px}
   .model{height:min(58svh,470px);min-height:350px}
   .tools p{width:100%;margin:0;order:-1}
-  .tools input{flex:1;width:auto}
-  .text{grid-template-columns:minmax(0,1fr)}
+  .tools input{flex:1;width:auto;min-width:0}
+  .tools button{flex-basis:100%;margin-bottom:6px}
+  .model:has(#focus) .tools p{width:auto;flex-basis:100%;margin-left:-.7em}
+  .text,.past article{grid-template-columns:minmax(0,1fr)}
   /* Drawings keep their lettering legible and scroll sideways, edge to edge */
   .scroll{margin-inline:calc(-1*var(--side))}
   .scroll .sheet{width:820px;margin-inline:var(--side)}
