@@ -7,7 +7,7 @@ year = "2027"
 title = "Óoxp'éel okom"
 kind = { es = "Conjunto Maya Revival de usos mixtos", en = "Maya Revival mixed-use complex" }
 summary = { es = "Tres torres de piedra unidas por un anillo alrededor de un jardín redondo.", en = "Three stone towers joined by a ring around a round garden." }
-cover = "images/oox-okom/aerial-view.webp"
+cover = "images/oox-okom/facade.webp"
 building = "oox-okom"
 lowest_cut = 0.3
 city = true
@@ -74,6 +74,10 @@ title = { es = "Azoteas con cornisa dentada", en = "Roofs with their toothed cor
 [[pieces]]
 image = "images/oox-okom/aerial-view.webp"
 title = { es = "Vista aérea", en = "Aerial view" }
+
+[[drawings]]
+image = "images/oox-okom/facade.webp"
+title = { es = "Fachada sur; la ciudad es ilustrativa", en = "South facade; the city is illustrative" }
 
 [[drawings]]
 image = "images/oox-okom/section.webp"
