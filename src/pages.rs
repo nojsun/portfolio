@@ -593,13 +593,23 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
     }
     if !p.drawings.is_empty() {
         let _ = write!(b, r#"<section class="band drawings"><h2>{}</h2>"#, l.pick("Planos", "Drawings"));
+        if p.drawings.iter().any(grows) {
+            let _ = write!(b, "<p>{}</p>", l.pick("Toca un plano para ampliarlo.", "The plans are labelled in Spanish. Tap one to enlarge it."));
+        }
         for q in &p.drawings {
             let t = q.title.get(l);
+            // Plans have words to read, so phones scroll them; a long elevation or a tall section reads whole.
+            let scroll = reads(q);
+            // A plan with every measure written on it grows when it is tapped.
+            let (open, close) = if grows(q) {
+                (format!(r#"<button class="sheet flat" type="button" aria-pressed="false" aria-label="{}: {t}">"#, l.pick("Ampliar", "Enlarge")), "</button>")
+            } else {
+                (r#"<div class="sheet flat">"#.to_string(), "</div>")
+            };
             let _ = write!(
                 b,
-                r#"<figure{}><div class="sheet flat"><img src="{}" width="{}" height="{}" alt="{t}" loading="lazy" decoding="async"></div><figcaption>{t}</figcaption></figure>"#,
-                // Plans have words to read, so phones scroll them; a long elevation or a tall section reads whole.
-                if q.size.0 > 2 * q.size.1 || q.size.1 > q.size.0 * 5 / 4 { "" } else { r#" class="scroll""# },
+                r#"<figure{}>{open}<img src="{}" width="{}" height="{}" alt="{t}" loading="lazy" decoding="async">{close}<figcaption>{t}</figcaption></figure>"#,
+                if scroll { r#" class="scroll""# } else { "" },
                 f.file(&q.image),
                 q.size.0,
                 q.size.1
@@ -633,6 +643,16 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
     }
     let about = p.summary.as_ref().map_or_else(|| f.site.description.get(l), |s| s.get(l));
     f.page(&title, &about, &b)
+}
+
+/// Whether a drawing has words to read, so phones scroll it.
+const fn reads(q: &Piece) -> bool {
+    q.size.0 <= 2 * q.size.1 && q.size.1 <= q.size.0 * 5 / 4
+}
+
+/// Whether a plan is large enough to grow when it is tapped.
+const fn grows(q: &Piece) -> bool {
+    reads(q) && q.size.0 >= 1400
 }
 
 #[cfg(test)]
