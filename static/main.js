@@ -22,7 +22,7 @@ for (const a of document.querySelectorAll(".video")) a.addEventListener("click",
 });
 
 // A technical sheet grows to its full size around the point that was tapped.
-for (const s of document.querySelectorAll(".wide .sheet")) s.addEventListener("click", (e) => {
+for (const s of document.querySelectorAll("button.sheet")) s.addEventListener("click", (e) => {
   const r = s.getBoundingClientRect(), box = s.parentElement, x = e.detail ? (e.clientX - r.left) / r.width : 0, y = e.detail ? (e.clientY - r.top) / r.height : 0;
   s.setAttribute("aria-pressed", s.getAttribute("aria-pressed") !== "true");
   const n = s.getBoundingClientRect();

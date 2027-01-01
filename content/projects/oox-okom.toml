@@ -17,20 +17,22 @@ facts = [
   { label = { es = "Torres", en = "Towers" }, value = { es = "Una de 16 niveles y dos de 12", en = "One of 16 levels and two of 12" } },
   { label = { es = "Superficie construida", en = "Built area" }, value = { es = "17,622 m², sin sótano ni terrazas", en = "17,622 m², without basement or terraces" } },
   { label = { es = "Programa", en = "Brief" }, value = { es = "Comercio, oficinas, 32 viviendas de un nivel y 12 lofts", en = "Shops, offices, 32 one-level homes and 12 lofts" } },
+  { label = { es = "Viviendas", en = "Homes" }, value = { es = "De 143 a 154 m²; lofts de 219 a 238 m²", en = "143 to 154 m²; lofts of 219 to 238 m²" } },
+  { label = { es = "Estacionamiento", en = "Parking" }, value = { es = "48 lugares en sótano", en = "48 spaces in the basement" } },
 ]
 
 [body]
 es = """
 Tres torres se reparten alrededor de un jardín redondo con una fuente al centro. Un anillo las une: abajo es una arcada abierta, en el segundo nivel una galería pública con tiendas, y su azotea es una terraza plantada para quienes viven ahí.
 
-Cada torre se angosta al subir, de 26 a 22 metros de ancho. Los arcos escalonados, las cornisas dentadas y los paneles de grecas vienen del Maya Revival. Las tiendas quedan abajo, las oficinas en los niveles 3 y 4, y las viviendas y los lofts arriba, con luz por tres lados.
+Cada torre se angosta al subir, un metro menos cada vez, de 26 metros de ancho en la base a 22 en lo alto de la torre norte. Los arcos escalonados, las cornisas dentadas y los paneles de grecas vienen del Maya Revival. Las tiendas quedan abajo, las oficinas en los niveles 3 y 4, y las viviendas y los lofts arriba, con luz por tres lados. Hay dos viviendas por piso, y cada loft ocupa dos pisos con una sala de doble altura, de más de seis metros.
 
 El modelo está a escala reducida. Las calles siguen una cuadrícula real simplificada; los edificios de alrededor son imaginados.
 """
 en = """
 Three towers stand around a round garden with a fountain at its center. A ring joins them: an open arcade at ground level, a public gallery with shops on the second level, and on its roof a planted terrace for the residents.
 
-Each tower narrows as it rises, from 26 to 22 meters wide. The stepped arches, toothed cornices and fret panels come from Maya Revival. Shops are at the bottom, offices on levels 3 and 4, and homes and lofts above, with light from three sides.
+Each tower narrows as it rises, a meter less at each step, from 26 meters wide at the base to 22 at the top of the north tower. The stepped arches, toothed cornices and fret panels come from Maya Revival. Shops are at the bottom, offices on levels 3 and 4, and homes and lofts above, with light from three sides. There are two homes on each floor, and each loft takes two floors, with a double-height living room over six meters tall.
 
 The model is shown at a reduced scale. The streets follow a real grid, simplified; the buildings around are imagined.
 """
@@ -81,40 +83,28 @@ title = { es = "Fachada sur; la ciudad es ilustrativa", en = "South facade; the 
 
 [[drawings]]
 image = "images/oox-okom/section.webp"
-title = { es = "Corte de las dos torres de 12 niveles", en = "Section of the two 12-level towers" }
+title = { es = "Cortes: la torre de 16 niveles y las dos de 12", en = "Sections: the 16-level tower and the two of 12" }
 
 [[drawings]]
 image = "images/oox-okom/ground.webp"
-title = { es = "Nivel 1: comercio y accesos", en = "Level 1: shops and entrances" }
-
-[[drawings]]
-image = "images/oox-okom/tower-ground.webp"
-title = { es = "Nivel 1, una torre", en = "Level 1, one tower" }
+title = { es = "Nivel 1: comercio, jardín, arcada y tres tiendas", en = "Level 1: shops, garden, arcade and three stores" }
 
 [[drawings]]
 image = "images/oox-okom/shops.webp"
-title = { es = "Nivel 2: comercio y galería", en = "Level 2: shops and gallery" }
-
-[[drawings]]
-image = "images/oox-okom/tower-shops.webp"
-title = { es = "Nivel 2, una torre", en = "Level 2, one tower" }
+title = { es = "Nivel 2: comercio y servicios, con las medidas de cada espacio", en = "Level 2: shops and services, with the size of every room" }
 
 [[drawings]]
 image = "images/oox-okom/homes.webp"
-title = { es = "Nivel 5: viviendas y terraza común", en = "Level 5: homes and shared terrace" }
-
-[[drawings]]
-image = "images/oox-okom/tower-homes.webp"
-title = { es = "Nivel 5, una torre", en = "Level 5, one tower" }
-
-[[drawings]]
-image = "images/oox-okom/home.webp"
-title = { es = "Vivienda de un nivel, 154 m²", en = "One-level home, 154 m²" }
+title = { es = "Niveles 5 a 8: dos viviendas de un nivel por piso", en = "Levels 5 to 8: two one-level homes per floor" }
 
 [[drawings]]
 image = "images/oox-okom/loft-low.webp"
-title = { es = "Loft, planta baja", en = "Loft, lower floor" }
+title = { es = "Nivel 9: lofts, planta baja", en = "Level 9: lofts, lower floor" }
 
 [[drawings]]
 image = "images/oox-okom/loft-high.webp"
 title = { es = "Loft, planta alta", en = "Loft, upper floor" }
+
+[[drawings]]
+image = "images/oox-okom/loft-section.webp"
+title = { es = "Corte de un loft, con su sala de doble altura", en = "Section of a loft, with its double-height living room" }
