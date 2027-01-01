@@ -103,8 +103,290 @@ title = { es = "Nivel 9: lofts, planta baja", en = "Level 9: lofts, lower floor"
 
 [[drawings]]
 image = "images/oox-okom/loft-high.webp"
-title = { es = "Loft, planta alta", en = "Loft, upper floor" }
+title = { es = "Nivel 10: lofts, planta alta", en = "Level 10: lofts, upper floor" }
 
 [[drawings]]
 image = "images/oox-okom/loft-section.webp"
 title = { es = "Corte de un loft, con su sala de doble altura", en = "Section of a loft, with its double-height living room" }
+
+# Sheet set R7. The basement sheets show the outline of the lot: never add them.
+
+[[technical]]
+image = "images/oox-okom/sheets/g-001.webp"
+title = { es = "G-001 · Portada, índice y datos generales", en = "G-001 · Cover, index and project data" }
+group = { es = "General y evacuación", en = "General and escape routes" }
+
+[[technical]]
+image = "images/oox-okom/sheets/g-101.webp"
+title = { es = "G-101 · Evacuación y detección, niveles 1 a 4", en = "G-101 · Escape routes and detection, levels 1 to 4" }
+group = { es = "General y evacuación", en = "General and escape routes" }
+
+[[technical]]
+image = "images/oox-okom/sheets/g-102.webp"
+title = { es = "G-102 · Evacuación y detección, viviendas", en = "G-102 · Escape routes and detection, homes" }
+group = { es = "General y evacuación", en = "General and escape routes" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-101.webp"
+title = { es = "A-101 · Planta de conjunto, nivel 1 y parque", en = "A-101 · Site plan, level 1 and park" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-102.webp"
+title = { es = "A-102 · Plantas de conjunto, niveles 2 a 5", en = "A-102 · Ring and towers, levels 2 to 5" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-103.webp"
+title = { es = "A-103 · Planta de techos", en = "A-103 · Roof plan" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-111.webp"
+title = { es = "A-111 · Planta nivel 1", en = "A-111 · Level 1" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-112.webp"
+title = { es = "A-112 · Planta nivel 2", en = "A-112 · Level 2" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-113.webp"
+title = { es = "A-113 · Planta nivel 3", en = "A-113 · Level 3" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-114.webp"
+title = { es = "A-114 · Planta nivel 4", en = "A-114 · Level 4" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-115.webp"
+title = { es = "A-115 · Plantas niveles 5 a 8", en = "A-115 · Levels 5 to 8" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-116.webp"
+title = { es = "A-116 · Plantas niveles 9 a 12, torre A", en = "A-116 · Levels 9 to 12, tower A" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-117.webp"
+title = { es = "A-117 · Planta nivel 9, lofts planta baja", en = "A-117 · Level 9, lofts, lower floor" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-118.webp"
+title = { es = "A-118 · Planta nivel 10, lofts planta alta", en = "A-118 · Level 10, lofts, upper floor" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-119.webp"
+title = { es = "A-119 · Planta nivel 11, lofts planta baja", en = "A-119 · Level 11, lofts, lower floor" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-120.webp"
+title = { es = "A-120 · Planta nivel 12, lofts planta alta", en = "A-120 · Level 12, lofts, upper floor" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-121.webp"
+title = { es = "A-121 · Planta nivel 13, lofts planta baja", en = "A-121 · Level 13, lofts, lower floor" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-122.webp"
+title = { es = "A-122 · Planta nivel 14, lofts planta alta", en = "A-122 · Level 14, lofts, upper floor" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-123.webp"
+title = { es = "A-123 · Planta nivel 15, lofts planta baja", en = "A-123 · Level 15, lofts, lower floor" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-124.webp"
+title = { es = "A-124 · Planta nivel 16, lofts planta alta", en = "A-124 · Level 16, lofts, upper floor" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-201.webp"
+title = { es = "A-201 · Alzados de las torres", en = "A-201 · Tower elevations" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-301.webp"
+title = { es = "A-301 · Cortes", en = "A-301 · Sections" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-401.webp"
+title = { es = "A-401 · Núcleo de circulaciones, ampliación", en = "A-401 · Core, enlarged plan" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-402.webp"
+title = { es = "A-402 · Cocinas y baños, ampliación", en = "A-402 · Kitchens and bathrooms, enlarged" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/a-601.webp"
+title = { es = "A-601 · Tablas de puertas y ventanas", en = "A-601 · Door and window schedules" }
+group = { es = "Arquitectura", en = "Architecture" }
+
+[[technical]]
+image = "images/oox-okom/sheets/s-001.webp"
+title = { es = "S-001 · Criterio estructural, cargas y resultados", en = "S-001 · Structural concept, loads and results" }
+group = { es = "Estructura", en = "Structure" }
+
+[[technical]]
+image = "images/oox-okom/sheets/s-102.webp"
+title = { es = "S-102 · Losas niveles 1 a 4", en = "S-102 · Slabs, levels 1 to 4" }
+group = { es = "Estructura", en = "Structure" }
+
+[[technical]]
+image = "images/oox-okom/sheets/s-103.webp"
+title = { es = "S-103 · Losas niveles 5 a 12", en = "S-103 · Slabs, levels 5 to 12" }
+group = { es = "Estructura", en = "Structure" }
+
+[[technical]]
+image = "images/oox-okom/sheets/s-104.webp"
+title = { es = "S-104 · Losas de lofts y azotea", en = "S-104 · Loft and roof slabs" }
+group = { es = "Estructura", en = "Structure" }
+
+[[technical]]
+image = "images/oox-okom/sheets/s-501.webp"
+title = { es = "S-501 · Detalles de estructura", en = "S-501 · Structural details" }
+group = { es = "Estructura", en = "Structure" }
+
+[[technical]]
+image = "images/oox-okom/sheets/s-601.webp"
+title = { es = "S-601 · Columnas y muros: cuadro y detalles", en = "S-601 · Columns and walls: schedule and details" }
+group = { es = "Estructura", en = "Structure" }
+
+[[technical]]
+image = "images/oox-okom/sheets/p-001.webp"
+title = { es = "P-001 · Criterio hidrosanitario y cálculos", en = "P-001 · Water and drainage concept, calculations" }
+group = { es = "Agua, drenaje y contra incendio", en = "Water, drainage and fire protection" }
+
+[[technical]]
+image = "images/oox-okom/sheets/p-111.webp"
+title = { es = "P-111 · Agua fría y caliente, niveles 1 a 4", en = "P-111 · Cold and hot water, levels 1 to 4" }
+group = { es = "Agua, drenaje y contra incendio", en = "Water, drainage and fire protection" }
+
+[[technical]]
+image = "images/oox-okom/sheets/p-112.webp"
+title = { es = "P-112 · Agua fría y caliente, viviendas", en = "P-112 · Cold and hot water, homes" }
+group = { es = "Agua, drenaje y contra incendio", en = "Water, drainage and fire protection" }
+
+[[technical]]
+image = "images/oox-okom/sheets/p-113.webp"
+title = { es = "P-113 · Vivienda tipo: agua", en = "P-113 · Typical home: water" }
+group = { es = "Agua, drenaje y contra incendio", en = "Water, drainage and fire protection" }
+
+[[technical]]
+image = "images/oox-okom/sheets/p-121.webp"
+title = { es = "P-121 · Drenaje sanitario y pluvial, niveles 1 a 4", en = "P-121 · Waste and rain drainage, levels 1 to 4" }
+group = { es = "Agua, drenaje y contra incendio", en = "Water, drainage and fire protection" }
+
+[[technical]]
+image = "images/oox-okom/sheets/p-122.webp"
+title = { es = "P-122 · Drenaje sanitario y pluvial, viviendas", en = "P-122 · Waste and rain drainage, homes" }
+group = { es = "Agua, drenaje y contra incendio", en = "Water, drainage and fire protection" }
+
+[[technical]]
+image = "images/oox-okom/sheets/p-123.webp"
+title = { es = "P-123 · Vivienda tipo: drenaje", en = "P-123 · Typical home: drainage" }
+group = { es = "Agua, drenaje y contra incendio", en = "Water, drainage and fire protection" }
+
+[[technical]]
+image = "images/oox-okom/sheets/p-131.webp"
+title = { es = "P-131 · Red contra incendio, niveles 1 a 4", en = "P-131 · Fire water and sprinklers, levels 1 to 4" }
+group = { es = "Agua, drenaje y contra incendio", en = "Water, drainage and fire protection" }
+
+[[technical]]
+image = "images/oox-okom/sheets/p-132.webp"
+title = { es = "P-132 · Red contra incendio, viviendas", en = "P-132 · Fire water and sprinklers, homes" }
+group = { es = "Agua, drenaje y contra incendio", en = "Water, drainage and fire protection" }
+
+[[technical]]
+image = "images/oox-okom/sheets/p-301.webp"
+title = { es = "P-301 · Diagramas de subidas y bajadas", en = "P-301 · Riser diagrams" }
+group = { es = "Agua, drenaje y contra incendio", en = "Water, drainage and fire protection" }
+
+[[technical]]
+image = "images/oox-okom/sheets/e-001.webp"
+title = { es = "E-001 · Criterio eléctrico y cargas", en = "E-001 · Electrical concept and loads" }
+group = { es = "Instalación eléctrica", en = "Electrical" }
+
+[[technical]]
+image = "images/oox-okom/sheets/e-111.webp"
+title = { es = "E-111 · Iluminación, niveles 1 a 4", en = "E-111 · Lighting, levels 1 to 4" }
+group = { es = "Instalación eléctrica", en = "Electrical" }
+
+[[technical]]
+image = "images/oox-okom/sheets/e-112.webp"
+title = { es = "E-112 · Iluminación, viviendas", en = "E-112 · Lighting, homes" }
+group = { es = "Instalación eléctrica", en = "Electrical" }
+
+[[technical]]
+image = "images/oox-okom/sheets/e-113.webp"
+title = { es = "E-113 · Vivienda tipo: iluminación", en = "E-113 · Typical home: lighting" }
+group = { es = "Instalación eléctrica", en = "Electrical" }
+
+[[technical]]
+image = "images/oox-okom/sheets/e-121.webp"
+title = { es = "E-121 · Contactos, datos y tableros, niveles 1 a 4", en = "E-121 · Power, data and panels, levels 1 to 4" }
+group = { es = "Instalación eléctrica", en = "Electrical" }
+
+[[technical]]
+image = "images/oox-okom/sheets/e-122.webp"
+title = { es = "E-122 · Contactos, datos y tableros, viviendas", en = "E-122 · Power, data and panels, homes" }
+group = { es = "Instalación eléctrica", en = "Electrical" }
+
+[[technical]]
+image = "images/oox-okom/sheets/e-123.webp"
+title = { es = "E-123 · Vivienda tipo: contactos y tablero", en = "E-123 · Typical home: power and panel" }
+group = { es = "Instalación eléctrica", en = "Electrical" }
+
+[[technical]]
+image = "images/oox-okom/sheets/e-301.webp"
+title = { es = "E-301 · Diagrama unifilar", en = "E-301 · One-line diagram" }
+group = { es = "Instalación eléctrica", en = "Electrical" }
+
+[[technical]]
+image = "images/oox-okom/sheets/e-601.webp"
+title = { es = "E-601 · Cuadros de carga y tableros", en = "E-601 · Panel schedules" }
+group = { es = "Instalación eléctrica", en = "Electrical" }
+
+[[technical]]
+image = "images/oox-okom/sheets/m-001.webp"
+title = { es = "M-001 · Criterio de aire y cálculos", en = "M-001 · Air concept and calculations" }
+group = { es = "Aire acondicionado y ventilación", en = "Air conditioning and ventilation" }
+
+[[technical]]
+image = "images/oox-okom/sheets/m-111.webp"
+title = { es = "M-111 · Aire acondicionado y extracción, niveles 1 a 4", en = "M-111 · Cooling and extract, levels 1 to 4" }
+group = { es = "Aire acondicionado y ventilación", en = "Air conditioning and ventilation" }
+
+[[technical]]
+image = "images/oox-okom/sheets/m-112.webp"
+title = { es = "M-112 · Aire acondicionado y extracción, viviendas", en = "M-112 · Cooling and extract, homes" }
+group = { es = "Aire acondicionado y ventilación", en = "Air conditioning and ventilation" }
+
+[[technical]]
+image = "images/oox-okom/sheets/m-113.webp"
+title = { es = "M-113 · Vivienda tipo: aire acondicionado", en = "M-113 · Typical home: cooling" }
+group = { es = "Aire acondicionado y ventilación", en = "Air conditioning and ventilation" }
+
+[[technical]]
+image = "images/oox-okom/sheets/m-201.webp"
+title = { es = "M-201 · Azotea y presurización de escaleras", en = "M-201 · Roof equipment and stair pressurization" }
+group = { es = "Aire acondicionado y ventilación", en = "Air conditioning and ventilation" }
+
+[[technical]]
+image = "images/oox-okom/sheets/l-101.webp"
+title = { es = "L-101 · Jardín, parque y riego", en = "L-101 · Garden, park and watering" }
+group = { es = "Jardín y riego", en = "Garden and watering" }

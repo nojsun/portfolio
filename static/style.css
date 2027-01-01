@@ -104,11 +104,15 @@ figcaption{margin-top:10px}
 .technical details{border-bottom:1px solid var(--faint)}
 .technical details:first-of-type{border-top:2px solid var(--red)}
 .technical summary{padding:14px 0;font-weight:500;cursor:pointer}
+.technical .group>summary{font-size:1.15em}
+.technical .group details{margin-left:1.2em}
+.technical .group details:first-of-type{border-top:1px solid var(--faint)}
+.technical .group details:last-child{border-bottom:0}
 .technical summary::marker{color:var(--red)}
 .technical summary:hover{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:.25em}
 .wide{overflow:auto;padding:8px 0 24px;scrollbar-width:thin;scrollbar-color:var(--red) transparent}
 button.sheet{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
-.sheet.flat[aria-pressed=true]{width:2000px;cursor:zoom-out}
+.sheet.flat[aria-pressed=true]{width:var(--full,2000px);cursor:zoom-out}
 .scroll:has(>button){overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--red) transparent}
 .scroll>button+figcaption{position:sticky;left:0;width:fit-content}
 .sheet{position:relative}
