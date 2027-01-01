@@ -160,6 +160,9 @@ struct Project {
     /// How high its lowest cut is, in metres.
     #[serde(default = "table")]
     lowest_cut: f64,
+    /// Whether the model brings a piece of city, which needs a wider view.
+    #[serde(default)]
+    city: bool,
     /// A 3D model, `content/models/<name>.obj`.
     model: Option<String>,
     /// Its picture for the home page, a path in `static/`.
@@ -250,7 +253,7 @@ fn building(name: &str) -> Res<Vec<u8>> {
 /// Models travel compressed; GitHub Pages would send them as they are.
 fn pack(bytes: &[u8]) -> Res<Vec<u8>> {
     let mut z = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best());
-    z.write_all(bytes)?;
+    z.write_all(&model::thread(bytes))?;
     Ok(z.finish()?)
 }
 
@@ -529,7 +532,7 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
     if solid || p.model.is_some() {
         // Buildings can be cut open; other things only turn.
         let (scene, cut) = if solid {
-            (format!(r#"data-cut="cut" data-low="{}""#, p.lowest_cut), format!(r#"<label for="cut">{}</label><input id="cut" type="range" min="0" max="100" value="100">"#, l.pick("Altura de corte", "Cut height")))
+            (format!(r#"data-cut="cut" data-low="{}"{}"#, p.lowest_cut, if p.city { r#" data-scene="city""# } else { "" }), format!(r#"<label for="cut">{}</label><input id="cut" type="range" min="0" max="100" value="100">"#, l.pick("Altura de corte", "Cut height")))
         } else {
             (r#"data-scene="thing""#.into(), String::new())
         };
@@ -588,8 +591,8 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
             let _ = write!(
                 b,
                 r#"<figure{}><div class="sheet flat"><img src="{}" width="{}" height="{}" alt="{t}" loading="lazy" decoding="async"></div><figcaption>{t}</figcaption></figure>"#,
-                // Plans have words to read, so phones scroll them; a long elevation reads whole.
-                if q.size.0 > 2 * q.size.1 { "" } else { r#" class="scroll""# },
+                // Plans have words to read, so phones scroll them; a long elevation or a tall section reads whole.
+                if q.size.0 > 2 * q.size.1 || q.size.1 > q.size.0 * 5 / 4 { "" } else { r#" class="scroll""# },
                 f.file(&q.image),
                 q.size.0,
                 q.size.1
@@ -668,7 +671,7 @@ mod tests {
             }
         }
         assert!(seen > 40);
-        for p in ["design/epigraphy/index.html", "en/design/epigraphy/index.html", "architecture/sak-najil/index.html", "experience/index.html", "en/experience/index.html"] {
+        for p in ["design/epigraphy/index.html", "en/design/epigraphy/index.html", "architecture/sak-najil/index.html", "en/architecture/oox-okom/index.html", "experience/index.html", "en/experience/index.html"] {
             assert!(made.contains_key(p), "{p}");
         }
     }

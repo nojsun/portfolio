@@ -13,6 +13,7 @@ mod glb;
 mod model;
 mod pages;
 mod plan;
+mod towers;
 mod wash;
 
 use std::{
@@ -131,6 +132,12 @@ fn main() -> Res<()> {
     if let [flag, file, name] = args.as_slice()
         && flag == "--import"
     {
+        if file.ends_with(".json") {
+            let bytes = model::thread(&towers::import(file.as_ref()).map_err(|e| format!("{file}: {e}"))?.to_bytes());
+            fs::write(format!("content/models/{name}.bin"), &bytes)?;
+            println!("content/models/{name}.bin: {} KB", bytes.len() / 1000);
+            return Ok(());
+        }
         let models = glb::import(&fs::read(file).map_err(|e| format!("{file}: {e}"))?)?;
         for (m, end) in models.iter().zip(["", "-outside"]) {
             let (to, bytes) = (format!("content/models/{name}{end}.bin"), m.to_bytes());

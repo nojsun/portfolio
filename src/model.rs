@@ -7,6 +7,8 @@
 //! colour: u8 red, green, blue for each vertex, only if the model has its own
 //! ```
 //!
+//! They travel as "AGUB" (see `thread`), which gzip makes three times smaller.
+//!
 //! Little endian, metres, y pointing up. The buildings made here name paints,
 //! so the page's palette decides what they look like. Models made elsewhere
 //! come from `content/models/*.obj` with their own colours.
@@ -32,6 +34,9 @@ pub enum Paint {
     Ink,
     /// Never outlined.
     Grass,
+    /// Buildings around a project: never cut.
+    City,
+    Street,
 }
 
 pub type P3 = [f64; 3];
@@ -129,7 +134,11 @@ impl Mesh {
 
     /// The crown of a tree.
     pub fn ball(&mut self, c: P3, r: P3, paint: Paint) {
-        let (rows, n) = (9u32, 18u32);
+        self.orb(c, r, paint, 9, 18);
+    }
+
+    /// A ball of `rows` by `n` faces.
+    pub fn orb(&mut self, c: P3, r: P3, paint: Paint, rows: u32, n: u32) {
         let dir = |i: u32, j: u32| {
             let (s, t) = (f64::from(j) / f64::from(rows) * std::f64::consts::PI).sin_cos();
             let (u, v) = (f64::from(i) / f64::from(n) * std::f64::consts::TAU).sin_cos();
@@ -222,6 +231,39 @@ impl Mesh {
             n[0] * m[0] + n[1] * m[1] + n[2] * m[2] >= -1e-9
         })
     }
+}
+
+/// The same model with the bytes of one kind in a row: after the 16 bytes at
+/// the top, each of x, y, z as steps from the last corner (all the low bytes,
+/// then all the high ones), the other six bytes of a vertex one kind after the
+/// other, the index as steps too (its bytes from low to high), then the rest.
+pub fn thread(b: &[u8]) -> Vec<u8> {
+    if b.get(..4) != Some(b"AGUA") {
+        return b.to_vec(); // it is threaded already
+    }
+    let int = |i: usize| u32::from_le_bytes([b[i], b[i + 1], b[i + 2], b[i + 3]]) as usize;
+    let (n, count) = (int(4), int(8));
+    let wide = if n > 65536 { 4 } else { 2 };
+    let (corners, index) = (&b[16..16 + n * 12], &b[16 + n * 12..][..count * wide]);
+    let mut o = b"AGUB".to_vec();
+    o.extend(&b[4..16]);
+    for k in 0..3 {
+        let mut last = 0u16;
+        let steps: Vec<[u8; 2]> = corners.chunks_exact(12).map(|c| {
+            let v = u16::from_le_bytes([c[2 * k], c[2 * k + 1]]);
+            v.wrapping_sub(std::mem::replace(&mut last, v)).to_le_bytes()
+        }).collect();
+        (0..2).for_each(|i| o.extend(steps.iter().map(|s| s[i])));
+    }
+    (6..12).for_each(|k| o.extend(corners.chunks_exact(12).map(|c| c[k])));
+    let mut last = 0u32;
+    let steps: Vec<[u8; 4]> = index.chunks_exact(wide).map(|c| {
+        let v = c.iter().rev().fold(0, |v, b| v << 8 | u32::from(*b));
+        v.wrapping_sub(std::mem::replace(&mut last, v)).to_le_bytes()
+    }).collect();
+    (0..wide).for_each(|i| o.extend(steps.iter().map(|s| s[i])));
+    o.extend(&b[16 + n * 12 + count * wide..]);
+    o
 }
 
 /// How long the longest side of a model from outside is made, in metres.
@@ -365,6 +407,10 @@ mod tests {
         assert_eq!(&b[..4], b"AGUA");
         assert_eq!(b.len(), 16 + 24 * 12 + 36 * 2);
         assert_eq!(b[22..24], [Paint::Red as u8, 1]);
+        let t = thread(&b);
+        assert_eq!((&t[..4], t.len(), thread(&t) == t), (&b"AGUB"[..], b.len(), true));
+        // The paints, all in a row after the positions.
+        assert!(t[16 + 24 * 6..][..24].iter().all(|p| *p == Paint::Red as u8));
     }
 
     #[test]

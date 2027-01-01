@@ -12,6 +12,7 @@ const PAINTS = [
   ["wash", .82], ["wash", .12], ["red", .04], ["water", 0], ["water", 0, .72], ["wash", .72],
   ["wash", .5], ["ink", .8], ["water", .35], ["wash", .94],
   ["red", .34, .62], ["red", .3], ["ink", .22], ["water", 0, .8],
+  ["wash", .9], ["ink", .74],
 ];
 
 const SCREEN = `void main() { gl_Position = vec4(position.xy, 0., 1.); }`;
@@ -99,9 +100,27 @@ export function palette() {
   }));
 }
 
-function geometry(buffer, colours) {
-  const head = new DataView(buffer);
-  if (head.getUint32(0) !== 0x41475541) throw new Error("not a model"); // "AGUA"
+// Models travel with bytes of one kind in a row and numbers as steps from the
+// last one; `thread` in src/model.rs tells how. This puts them back.
+function weave(packed) {
+  const b = new Uint8Array(packed), head = new DataView(packed), o = new Uint8Array(b.length);
+  if (head.getUint32(0) !== 0x41475542) throw new Error("not a model"); // "AGUB"
+  const n = head.getUint32(4, true), count = head.getUint32(8, true), end = 16 + n * 12, wide = n > 65536 ? 4 : 2;
+  o.set(b.subarray(0, 16));
+  const shorts = new Int16Array(o.buffer, 16, n * 6);
+  for (let k = 0; k < 3; k++) for (let i = 0, v = 0, at = 16 + k * n * 2; i < n; i++) shorts[i * 6 + k] = v += b[at + i] | b[at + n + i] << 8;
+  for (let k = 6; k < 12; k++) for (let i = 0; i < n; i++) o[16 + i * 12 + k] = b[16 + k * n + i];
+  const index = new (wide === 4 ? Uint32Array : Uint16Array)(o.buffer, end, count);
+  for (let i = 0, v = 0; i < count; i++) {
+    for (let k = 0; k < wide; k++) v += b[end + k * count + i] << 8 * k;
+    index[i] = v |= 0;
+  }
+  o.set(b.subarray(end + count * wide), end + count * wide);
+  return o.buffer;
+}
+
+function geometry(packed, colours) {
+  const buffer = weave(packed), head = new DataView(buffer);
   const vertices = head.getUint32(4, true), indices = head.getUint32(8, true), scale = head.getFloat32(12, true);
   const g = new T.BufferGeometry(), end = 16 + vertices * 12;
   const shorts = new T.InterleavedBuffer(new Int16Array(buffer, 16, vertices * 6), 6);
@@ -120,11 +139,11 @@ function geometry(buffer, colours) {
   }
   g.setAttribute("paint", new T.BufferAttribute(colour, 4));
   g.scale = scale;
-  // Plants get geometries of their own, over the same corners: they are never cut, and grass is never inked.
-  const LEAF = 4, GRASS = 13, parts = [[], [], []];
+  // Plants and the city around get geometries of their own, over the same corners: they are never cut, and grass is never inked.
+  const LEAF = 4, GRASS = 13, CITY = 14, STREET = 15, parts = [[], [], []];
   for (let i = 0; i < indices; i += 3) {
     const name = raw[g.index.array[i] * 12 + 6];
-    parts[name === LEAF ? 1 : name === GRASS ? 2 : 0].push(...g.index.array.subarray(i, i + 3));
+    parts[name === LEAF || name === CITY || name === STREET ? 1 : name === GRASS ? 2 : 0].push(...g.index.array.subarray(i, i + 3));
   }
   [g.house, g.trees, g.grass] = parts.map((list) => {
     const part = new T.BufferGeometry();
@@ -136,7 +155,7 @@ function geometry(buffer, colours) {
 
 /** Draws the canvas's model and lets people turn it. */
 export async function stage(canvas) {
-  const hero = canvas.dataset.scene === "hero", thing = canvas.dataset.scene === "thing", slider = document.getElementById(canvas.dataset.cut);
+  const hero = canvas.dataset.scene === "hero", thing = canvas.dataset.scene === "thing", city = canvas.dataset.scene === "city", slider = document.getElementById(canvas.dataset.cut);
   const response = await fetch(canvas.dataset.model);
   if (!response.ok) throw new Error(`model: ${response.status}`);
   const colours = palette(), shape = geometry(await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(), colours);
@@ -231,7 +250,7 @@ void main() {
     queued = 0;
     const narrow = W < 760, wide = W / H;
     let far = hero ? (narrow ? Math.max(80, 62 / wide) : Math.max(62, 74 / Math.min(wide, 1.5))) : thing ? Math.max(33, 42 / wide) : Math.max(46, (narrow ? 94 : 80) / wide);
-    if (!thing) far *= spread;
+    if (!thing) far *= spread * (city ? (narrow ? 1.02 : 1.36) : 1);
     camera.position.set(Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt)).multiplyScalar(far).add(middle);
     camera.lookAt(middle);
     // On the home page it stands to the right of the name, or under it on a phone.
