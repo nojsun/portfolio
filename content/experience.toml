@@ -1,0 +1,79 @@
+# The "My experience" page. The repository is public: no email, phone or address.
+
+summary = { es = "Experiencia, estudios y herramientas de Fabrizio Vásquez.", en = "Experience, education and tools of Fabrizio Vásquez." }
+
+[[jobs]]
+place = "Studio K'ak'"
+role = { es = "Arquitectura, práctica independiente (junior)", en = "Junior architect, independent practice" }
+where = { es = "Ciudad de México", en = "Mexico City" }
+when = { es = "Agosto de 2026 – presente", en = "August 2026 – present" }
+did = [
+  { es = "Proyectos de arquitectura, del diseño a los planos constructivos.", en = "Architectural projects, from design to construction documents." },
+  { es = "Juegos de planos en Revit y AutoCAD.", en = "Drawing sets in Revit and AutoCAD." },
+  { es = "Modelos 3D y renders con Revit, SketchUp y Blender.", en = "3D models and renders with Revit, SketchUp and Blender." },
+  { es = "Puesta a punto de impresoras 3D y preparación de piezas en Ultimaker Cura.", en = "3D printer setup, and print preparation in Ultimaker Cura." },
+]
+
+[[jobs]]
+place = "Babel Audio"
+role = { es = "Evaluación de datos de IA y calidad de audio, freelance", en = "Freelance AI data evaluator and audio quality analyst" }
+where = { es = "Remoto", en = "Remote" }
+when = { es = "Junio de 2026 – presente", en = "June 2026 – present" }
+did = [
+  { es = "Evaluación de unas 400 muestras de audio al día, en inglés y español, para entrenar reconocimiento de voz.", en = "Evaluation of about 400 audio samples a day, in English and Spanish, to train speech recognition." },
+  { es = "Revisión de pronunciación, naturalidad y calidad de audio según guías de evaluación.", en = "Review of pronunciation, naturalness and audio quality against evaluation guidelines." },
+]
+
+[[jobs]]
+place = "PascolaGroup"
+role = { es = "Documentación y pruebas de un ERP, servicio social de 480 horas", en = "ERP documentation and testing intern, 480 hours of social service" }
+where = { es = "Ciudad de México", en = "Mexico City" }
+when = { es = "Diciembre de 2025 – junio de 2026", en = "December 2025 – June 2026" }
+did = [
+  { es = "Documentación técnica de una plataforma ERP.", en = "Technical documentation for an ERP platform." },
+  { es = "Pruebas de funcionamiento, diagramas de procesos y propuestas de planeación.", en = "Functionality tests, process diagrams and planning proposals." },
+]
+
+[[jobs]]
+place = "TLE.market"
+role = { es = "Análisis de datos", en = "Data analyst" }
+where = { es = "Ciudad de México", en = "Mexico City" }
+when = { es = "Enero de 2024 – febrero de 2026", en = "January 2024 – February 2026" }
+did = [
+  { es = "Verificación de certificados de impuestos de reventa en los 50 estados de EE. UU.", en = "Verification of resale tax certificates across all 50 US states." },
+  { es = "Registros de pedidos, inventarios, clientes y finanzas.", en = "Records of orders, inventory, customers and finances." },
+  { es = "Hojas de cálculo dinámicas y procedimientos documentados para reducir el trabajo manual.", en = "Dynamic spreadsheets and documented procedures that cut manual work." },
+]
+
+[[jobs]]
+place = "Studio Tecuanis"
+role = { es = "Traducción y diseño de contenido digital, freelance", en = "Freelance translator and digital content designer" }
+where = { es = "Remoto", en = "Remote" }
+when = { es = "Abril de 2022 – septiembre de 2026", en = "April 2022 – September 2026" }
+did = [
+  { es = "Traducción y adaptación de contenido educativo en inglés y náhuatl.", en = "Translation and localization of educational content in English and Nahuatl." },
+  { es = "Piezas para redes sociales, promoción y recursos educativos.", en = "Visuals for social media, marketing and educational resources." },
+]
+
+[[studies]]
+place = "Universidad Insurgentes"
+role = { es = "Licenciatura en Arquitectura, titulación en proceso", en = "Bachelor of Architecture, degree certificate in progress" }
+where = { es = "Ciudad de México", en = "Mexico City" }
+when = { es = "Septiembre de 2023 – agosto de 2026", en = "September 2023 – August 2026" }
+did = [{ es = "Promedio final: 9.0 de 10.", en = "Final average: 9.0 out of 10." }]
+
+[[skills]]
+label = { es = "Arquitectura y 3D", en = "Architecture and 3D" }
+value = "Revit, AutoCAD, BricsCAD, ArchiCAD, SketchUp, Blender, Ultimaker Cura"
+
+[[skills]]
+label = { es = "Datos y sistemas", en = "Data and systems" }
+value = "Excel, Power Query, VBA, Power BI, Looker, Odoo, Microsoft Dynamics, NetSuite, HubSpot, Zoho"
+
+[[skills]]
+label = { es = "Certificaciones", en = "Certifications" }
+value = { es = "Planeación urbana (UAM), BricsCAD (Bricsys), biosustentabilidad", en = "Urban planning (UAM), BricsCAD (Bricsys), biosustainability" }
+
+[[skills]]
+label = { es = "Idiomas", en = "Languages" }
+value = { es = "Español (nativo), inglés (C1)", en = "Spanish (native), English (C1)" }
