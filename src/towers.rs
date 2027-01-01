@@ -97,7 +97,8 @@ const COLUMNS: [[f64; 2]; 5] = [[-EDGE, -103.0], [-97.0, -48.0], [-34.0, 34.0], 
 const ROWS: [[f64; 2]; 4] = [[-EDGE, -122.0], [-114.0, -50.0], [-34.0, 47.0], [53.0, EDGE]];
 
 /// Narrow streets and two avenues, blocks full of buildings and a park. The
-/// cut never reaches them, and the page can hide them.
+/// cut never reaches them. The page can show the building alone, with the
+/// streets and parks, or with everything.
 fn city(m: &mut Mesh) {
     let (from, y) = (m.len(), STREET_Y);
     let road = y - 0.15;
@@ -128,7 +129,7 @@ fn city(m: &mut Mesh) {
         }
     }
     traffic(m, &mut dice, road);
-    m.keep_whole(from);
+    m.surround(from, 2);
 }
 
 /// A block: its pavement, then lots back to back with yards between them.
@@ -173,13 +174,17 @@ fn row(m: &mut Mesh, dice: &mut Dice, [a, b]: Plot, k: usize, back: bool) {
         let luck = dice.roll();
         let floors = if avenue < 40.0 || luck > 0.86 { dice.between(4.0, 14.0) } else { 1.0 + dice.roll().powf(1.4) * 5.0 };
         let floors = floors.min(most).floor();
+        let from = m.len();
         if luck < 0.05 {
             tree(m, [c[0], c[1], STREET_Y], 3.0);
-        } else if floors >= 5.0 {
+            continue;
+        }
+        if floors >= 5.0 {
             hotel(m, dice, plot, floors);
         } else {
             building(m, dice, plot, floors);
         }
+        m.surround(from, 3);
     }
 }
 

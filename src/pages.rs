@@ -519,6 +519,13 @@ fn soon(l: Lang) -> &'static str {
     l.pick("En preparación.", "In preparation.")
 }
 
+/// What to see around a building that brings its city.
+fn views(l: Lang) -> String {
+    let names = [l.pick("Edificio", "Building"), l.pick("Calles y parques", "Streets and parks"), l.pick("Ciudad", "City")];
+    let buttons: String = names.iter().enumerate().map(|(i, n)| format!(r#"<button type="button" data-view="{i}" aria-pressed="{}">{n}</button>"#, i == 0)).collect();
+    format!(r#"<div class="views" role="group" aria-label="{}">{buttons}</div>"#, l.pick("Qué mostrar", "What to show"))
+}
+
 fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
     let l = f.lang;
     let title = p.title.get(l);
@@ -532,7 +539,7 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
     if solid || p.model.is_some() {
         // Buildings can be cut open; other things only turn.
         let (scene, cut) = if solid {
-            (format!(r#"data-cut="cut" data-low="{}"{}"#, p.lowest_cut, if p.city { r#" data-scene="city" data-focus="focus""# } else { "" }), format!(r#"<label for="cut">{}</label><input id="cut" type="range" min="0" max="100" value="100">"#, l.pick("Altura de corte", "Cut height")) + &if p.city { format!(r#"<button id="focus" type="button" aria-pressed="false">{}</button>"#, l.pick("Ver solo el edificio", "Focus on the building")) } else { String::new() })
+            (format!(r#"data-cut="cut" data-low="{}"{}"#, p.lowest_cut, if p.city { r#" data-scene="city""# } else { "" }), format!(r#"<label for="cut">{}</label><input id="cut" type="range" min="0" max="100" value="100">"#, l.pick("Altura de corte", "Cut height")) + &if p.city { views(l) } else { String::new() })
         } else {
             (r#"data-scene="thing""#.into(), String::new())
         };

@@ -132,7 +132,7 @@ function geometry(packed, colours) {
   const own = new Uint8Array(buffer, end + indices * wide.BYTES_PER_ELEMENT); // the model's own colours, if any
   const raw = new Uint8Array(buffer, 16, vertices * 12), colour = new Uint8Array(vertices * 4);
   for (let i = 0; i < vertices; i++) {
-    const [name, clean, dark = 1] = PAINTS[raw[i * 12 + 6]], far = raw[i * 12 + 7] === 2;
+    const [name, clean, dark = 1] = PAINTS[raw[i * 12 + 6]], far = raw[i * 12 + 7] >= 2;
     const white = far ? clean + (1 - clean) * .45 : clean; // the city stays behind the building
     for (let k = 0; k < 3; k++) if (own.length) colour[i * 4 + k] = 255 - (255 - own[i * 3 + k]) * .78; // thinned with water
      else { const v = colours[name][k]; colour[i * 4 + k] = (v + (1 - v) * white) * dark * 255; }
@@ -140,13 +140,13 @@ function geometry(packed, colours) {
   }
   g.setAttribute("paint", new T.BufferAttribute(colour, 4));
   g.scale = scale;
-  // Plants and the city around get geometries of their own, over the same corners: they are never cut, grass is never inked, and the city can hide.
-  const LEAF = 4, GRASS = 13, parts = [[], [], [], []];
+  // Plants and the city around get geometries of their own, over the same corners: they are never cut, grass is never inked, and the streets and the buildings of the city can hide.
+  const LEAF = 4, GRASS = 13, parts = [[], [], [], [], []];
   for (let i = 0; i < indices; i += 3) {
     const name = raw[g.index.array[i] * 12 + 6];
-    parts[raw[g.index.array[i] * 12 + 7] === 2 ? 3 : name === LEAF ? 1 : name === GRASS ? 2 : 0].push(...g.index.array.subarray(i, i + 3));
+    parts[raw[g.index.array[i] * 12 + 7] >= 2 ? raw[g.index.array[i] * 12 + 7] + 1 : name === LEAF ? 1 : name === GRASS ? 2 : 0].push(...g.index.array.subarray(i, i + 3));
   }
-  [g.house, g.trees, g.grass, g.around] = parts.map((list) => {
+  [g.house, g.trees, g.grass, g.streets, g.city] = parts.map((list) => {
     const part = new T.BufferGeometry();
     Object.assign(part.attributes, g.attributes);
     return part.setIndex(new T.BufferAttribute(new wide(list), 1));
@@ -202,7 +202,7 @@ void main() {
 }`,
   });
   const scene = new T.Scene();
-  const parts = [[shape.house, clip], [shape.trees, []], [shape.grass, []], [shape.around, []]].map(([g, planes]) => {
+  const parts = [[shape.house, clip], [shape.trees, []], [shape.grass, []], [shape.streets, []], [shape.city, []]].map(([g, planes]) => {
     const mesh = new T.Mesh(g, paint(planes));
     mesh.looks = [mesh.material, g === shape.grass ? null : outline(planes)];
     if (g === shape.grass) mesh.material.side = T.FrontSide; // its blades have two sides already
@@ -211,8 +211,8 @@ void main() {
     mesh.frustumCulled = false;
     return mesh;
   });
-  let alone = false, near = 0; // without the city, and how close to the building
-  const wear = (look) => { for (const m of parts) if (m.visible = !!m.looks[look] && !(alone && m === parts[3])) m.material = m.looks[look]; };
+  let view = 0, near = 1; // the building alone, with the streets or with the city, and how close
+  const wear = (look) => { for (const m of parts) if (m.visible = !!m.looks[look] && !(view < 1 && m === parts[3]) && !(view < 2 && m === parts[4])) m.material = m.looks[look]; };
   scene.add(...parts, new T.HemisphereLight("#ffffff", "#e9e2ee", 2.1));
   const sun = new T.DirectionalLight("#fff6ea", 2.1);
   sun.position.set(-14, 20, 15);
@@ -255,7 +255,7 @@ void main() {
     if (!thing) far *= spread * (city ? (narrow ? .58 : .95) : 1);
     if (city) {
       // From the whole city to the building alone.
-      far += (Math.max(44, 50 / wide) - far) * near;
+      far += (Math.max(47, 58 / wide) - far) * near;
       middle.y = top * (.1 + .32 * near);
     }
     camera.position.set(Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt)).multiplyScalar(far).add(middle);
@@ -331,15 +331,16 @@ void main() {
     slider.addEventListener("input", cut);
     cut();
   }
-  const focus = document.getElementById(canvas.dataset.focus);
-  focus?.addEventListener("click", () => {
-    alone = !alone;
-    focus.setAttribute("aria-pressed", alone);
-    const from = near, to = +alone, t0 = performance.now();
+  const views = city ? [...canvas.closest(".model").querySelectorAll("[data-view]")] : [];
+  for (const button of views) button.addEventListener("click", () => {
+    const to = +button.dataset.view;
+    view = to;
+    for (const b of views) b.setAttribute("aria-pressed", b === button);
+    const from = near, end = to ? 0 : 1, t0 = performance.now();
     const step = (now) => {
+      if (view !== to) return; // another was pressed on the way
       const t = calm ? 1 : Math.min(1, Math.max(0, now - t0) / 1100);
-      if (to !== +alone) return; // pressed again on the way
-      near = from + (to - from) * t * t * (3 - 2 * t); draw();
+      near = from + (end - from) * t * t * (3 - 2 * t); draw();
       if (t < 1) requestAnimationFrame(step);
     };
     renderer.shadowMap.needsUpdate = true;
