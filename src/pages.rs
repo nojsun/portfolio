@@ -532,7 +532,7 @@ fn project(f: &Frame, p: &Project, drawn: Option<&Sheets>) -> String {
     if solid || p.model.is_some() {
         // Buildings can be cut open; other things only turn.
         let (scene, cut) = if solid {
-            (format!(r#"data-cut="cut" data-low="{}"{}"#, p.lowest_cut, if p.city { r#" data-scene="city""# } else { "" }), format!(r#"<label for="cut">{}</label><input id="cut" type="range" min="0" max="100" value="100">"#, l.pick("Altura de corte", "Cut height")))
+            (format!(r#"data-cut="cut" data-low="{}"{}"#, p.lowest_cut, if p.city { r#" data-scene="city" data-focus="focus""# } else { "" }), format!(r#"<label for="cut">{}</label><input id="cut" type="range" min="0" max="100" value="100">"#, l.pick("Altura de corte", "Cut height")) + &if p.city { format!(r#"<button id="focus" type="button" aria-pressed="false">{}</button>"#, l.pick("Ver solo el edificio", "Focus on the building")) } else { String::new() })
         } else {
             (r#"data-scene="thing""#.into(), String::new())
         };

@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! "AGUA"  u32 vertices  u32 indices  f32 scale (metres per position unit)
-//! vertex: i16 x, y, z   u8 paint   u8 loose   i8 normal x, y, z   0
+//! vertex: i16 x, y, z   u8 paint   u8 loose (2: never cut)   i8 normal x, y, z   0
 //! index:  u16, or u32 with more than 65,536 vertices
 //! colour: u8 red, green, blue for each vertex, only if the model has its own
 //! ```
@@ -34,7 +34,7 @@ pub enum Paint {
     Ink,
     /// Never outlined.
     Grass,
-    /// Buildings around a project: never cut.
+    /// Around a project.
     City,
     Street,
 }
@@ -88,6 +88,15 @@ impl Mesh {
         let side = |k: usize| self.pos.iter().fold((f64::MAX, f64::MIN), |(a, b), p| (a.min(p[k]), b.max(p[k])));
         let [x, y, z] = [side(0), side(1), side(2)];
         [[x.0, y.0, z.0], [x.1, y.1, z.1]]
+    }
+
+    pub fn len(&self) -> usize {
+        self.pos.len()
+    }
+
+    /// Marks everything from a corner on as surroundings, which are never cut.
+    pub fn keep_whole(&mut self, from: usize) {
+        self.attr[from..].iter_mut().for_each(|a| a.1 = 2);
     }
 
     /// Puts the middle of the model at the origin. Its height stays.

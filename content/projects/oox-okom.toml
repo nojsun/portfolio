@@ -25,14 +25,14 @@ Tres torres se reparten alrededor de un jardín redondo con una fuente al centro
 
 Cada torre se angosta al subir, de 26 a 22 metros de ancho. Los arcos escalonados, las cornisas dentadas y los paneles de grecas vienen del Maya Revival. Las tiendas quedan abajo, las oficinas en los niveles 3 y 4, y las viviendas y los lofts arriba, con luz por tres lados.
 
-El modelo está a escala reducida y la ciudad que lo rodea es ilustrativa.
+El modelo está a escala reducida. Las calles siguen una cuadrícula real simplificada; los edificios de alrededor son imaginados.
 """
 en = """
 Three towers stand around a round garden with a fountain at its center. A ring joins them: an open arcade at ground level, a public gallery with shops on the second level, and on its roof a planted terrace for the residents.
 
 Each tower narrows as it rises, from 26 to 22 meters wide. The stepped arches, toothed cornices and fret panels come from Maya Revival. Shops are at the bottom, offices on levels 3 and 4, and homes and lofts above, with light from three sides.
 
-The model is shown at a reduced scale, and the city around it is illustrative.
+The model is shown at a reduced scale. The streets follow a real grid, simplified; the buildings around are imagined.
 """
 
 [[pieces]]
